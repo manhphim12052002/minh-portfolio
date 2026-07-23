@@ -1,8 +1,8 @@
 ---
 company: 'TomTom'
-role: 'Software Engineer'
+role: 'Software Engineer I'
 dateStart: '11/15/2024'
 dateEnd: 'Current'
 ---
 
-Working on routing and navigation features for the TomTom Orbis Map.
+Building ground-truth observability and map-data pipelines for the TomTom Orbis Map — Kafka, Kubernetes, and Helm on AKS — and driving the architecture RFCs that unblock Guidance map features across teams.
