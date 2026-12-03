@@ -50,6 +50,10 @@ export const SOCIALS: Socials = [
     HREF: "https://x.com/Manh_Phim",
   },
   {
+    NAME: "threads",
+    HREF: "https://www.threads.net/@manhphim",
+  },
+  {
     NAME: "linkedin",
     HREF: "https://www.linkedin.com/in/minhpham1205/",
   },
