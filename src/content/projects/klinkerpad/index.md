@@ -3,7 +3,7 @@ title: "Klinkerpad"
 description: "A free Dutch course from A1 to B2, on Cloudflare Workers, with a CMS that agents can draft into but never publish."
 date: "2026-11-30"
 demoURL: "https://klinkerpad.ngocminhpham66.workers.dev"
-draft: true
+draft: false
 ---
 
 Klinkerpad is a free Dutch course, from A1 to B2. It has courses, lessons, quizzes, flashcards, drills, games, reading, exam practice, and a leaderboard.

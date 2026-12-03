@@ -2,7 +2,7 @@
 title: "VN-AMS Badminton"
 description: "A phone-first app that runs one badminton club: monthly seasons, sign-ups, passed slots, and payments that check themselves."
 date: "2026-11-01"
-draft: true
+draft: false
 ---
 
 My badminton club used to run on a spreadsheet and a group chat. Who's playing Sunday? Who paid? Who's taking the last seat? The app answers all three. It's internal and invite-only, so here are pictures instead of a link.
