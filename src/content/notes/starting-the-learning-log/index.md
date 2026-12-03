@@ -5,7 +5,7 @@ date: "2026-06-23"
 tags: ["learning-in-public"]
 ---
 
-The goal for this space is simple: keep a visible trail of what I am learning
+The goal for this space is simple: keep a visible trail of what I'm learning
 before it hardens into polished essays.
 
 Some notes will become longer writing later. Some will stay small. That is the

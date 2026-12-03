@@ -21,17 +21,11 @@ const ogImage = image ? new URL(image, Astro.url) : null;
 <meta name="generator" content={Astro.generator} />
 
 <!-- Font preconnects -->
-<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <!-- CDN font stylesheets -->
-<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-
-<!-- Self-hosted font preloads (Regular + Medium cover 90%+ of usage) -->
-<link rel="preload" href="/fonts/Satoshi-Regular.otf" as="font" type="font/otf" crossorigin>
-<link rel="preload" href="/fonts/Satoshi-Medium.otf" as="font" type="font/otf" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap">
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />

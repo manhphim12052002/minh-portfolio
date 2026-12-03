@@ -51,10 +51,10 @@ const work = await Promise.all(
 
     <!-- Hero -->
     <section class="animate space-y-5 pb-16 border-b border-border">
-      <Eyebrow pulse>AVAILABLE · 2026</Eyebrow>
-      <h1 class="font-display font-medium text-5xl md:text-7xl leading-[1.02] tracking-[-0.03em] text-fg-1">
+      <Eyebrow pulse>Available in 2026</Eyebrow>
+      <h1 class="font-display font-medium text-[44px] md:text-[56px] leading-[1.05] tracking-[-0.04em] text-fg-1">
         Building quiet software,<br/>
-        <em class="not-italic font-normal text-deep">one careful detail at a time.</em>
+        <em class="not-italic font-medium text-fg-2">one careful detail at a time.</em>
       </h1>
       <p class="font-sans text-xl text-fg-2 mt-5 max-w-prose leading-snug tracking-[-0.01em]">
         Engineer at TomTom in Amsterdam. Writing about distributed systems,
@@ -67,10 +67,7 @@ const work = await Promise.all(
       <!-- Selected writing -->
       <section class="animate space-y-6">
         <div class="flex flex-wrap gap-y-2 items-center justify-between">
-          <div class="space-y-1">
-            <Eyebrow>RECENT WRITING</Eyebrow>
-            <h2 class="font-display font-medium text-2xl text-fg-1 tracking-tight">What I've been thinking about</h2>
-          </div>
+          <h2 class="font-display font-medium text-2xl text-fg-1 tracking-tight">Recent writing. <span class="text-fg-2">What I've been thinking about.</span></h2>
           <Link href="/writing">See all</Link>
         </div>
         <ul class="flex flex-col gap-4">
@@ -93,10 +90,7 @@ const work = await Promise.all(
       <!-- Recent notes -->
       <section class="animate space-y-6">
         <div class="flex flex-wrap gap-y-2 items-center justify-between">
-          <div class="space-y-1">
-            <Eyebrow>RECENT NOTES</Eyebrow>
-            <h2 class="font-display font-medium text-2xl text-fg-1 tracking-tight">Learning in public</h2>
-          </div>
+          <h2 class="font-display font-medium text-2xl text-fg-1 tracking-tight">Recent notes. <span class="text-fg-2">Learning in public.</span></h2>
           <Link href="/notes">See all</Link>
         </div>
         <ul class="flex flex-col gap-4">
@@ -119,9 +113,8 @@ const work = await Promise.all(
       <!-- Current focus -->
       <section class="animate grid grid-cols-1 md:grid-cols-2 gap-8">
         <div class="space-y-3 border-t border-border pt-6">
-          <Eyebrow>NOW</Eyebrow>
-          <h2 class="font-display font-medium text-2xl text-fg-1 tracking-tight">
-            {now[0]?.data.title ?? "Current focus"}
+                    <h2 class="font-display font-medium text-2xl text-fg-1 tracking-tight">
+            <span class="text-fg-2">Now:</span> {now[0]?.data.title ?? "Current focus"}
           </h2>
           <p class="font-sans text-base text-fg-2 leading-relaxed">
             {now[0]?.data.description ?? "A current snapshot is coming soon."}
@@ -129,9 +122,8 @@ const work = await Promise.all(
           <Link href="/now">Read now</Link>
         </div>
         <div class="space-y-3 border-t border-border pt-6">
-          <Eyebrow>READING</Eyebrow>
-          <h2 class="font-display font-medium text-2xl text-fg-1 tracking-tight">
-            {reading[0]?.data.title ?? "Reading log"}
+                    <h2 class="font-display font-medium text-2xl text-fg-1 tracking-tight">
+            <span class="text-fg-2">Reading:</span> {reading[0]?.data.title ?? "Reading log"}
           </h2>
           <p class="font-sans text-base text-fg-2 leading-relaxed">
             {reading[0]?.data.description ?? "Book and paper notes are coming soon."}
@@ -143,17 +135,14 @@ const work = await Promise.all(
       <!-- Work experience -->
       <section class="animate space-y-6">
         <div class="flex flex-wrap gap-y-2 items-center justify-between">
-          <div class="space-y-1">
-            <Eyebrow>WHERE I WORK</Eyebrow>
-            <h2 class="font-display font-medium text-2xl text-fg-1 tracking-tight">Experience</h2>
-          </div>
+          <h2 class="font-display font-medium text-2xl text-fg-1 tracking-tight">Where I work. <span class="text-fg-2">Experience.</span></h2>
           <Link href="/work">See all</Link>
         </div>
         <ul class="flex flex-col divide-y divide-border">
           {work.map(entry => (
             <li class="py-6">
               <div class="flex flex-wrap gap-x-4 gap-y-1 items-baseline mb-3">
-                <span class="font-mono text-xs uppercase tracking-[0.1em] text-fg-3">
+                <span class="font-mono text-xs text-fg-3">
                   {dateRange(entry.data.dateStart, entry.data.dateEnd)}
                 </span>
                 <span class="font-sans font-semibold text-fg-1">
@@ -174,10 +163,7 @@ const work = await Promise.all(
       <!-- Recent projects -->
       <section class="animate space-y-6">
         <div class="flex flex-wrap gap-y-2 items-center justify-between">
-          <div class="space-y-1">
-            <Eyebrow>RECENT PROJECTS</Eyebrow>
-            <h2 class="font-display font-medium text-2xl text-fg-1 tracking-tight">Things I've built</h2>
-          </div>
+          <h2 class="font-display font-medium text-2xl text-fg-1 tracking-tight">Recent projects. <span class="text-fg-2">Things I've built.</span></h2>
           <Link href="/projects">See all</Link>
         </div>
         {projects.length ? (

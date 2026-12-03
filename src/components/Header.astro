@@ -7,37 +7,37 @@ type NavItem = { label: string; href: string; active: boolean };
 
 const navItems: NavItem[] = [
   {
-    label: "writing",
+    label: "Writing",
     href: "/writing",
     active: pathname === "/writing" || pathname.startsWith("/writing/"),
   },
   {
-    label: "notes",
+    label: "Notes",
     href: "/notes",
     active: pathname === "/notes" || pathname.startsWith("/notes/"),
   },
   {
-    label: "reading",
+    label: "Reading",
     href: "/reading",
     active: pathname === "/reading" || pathname.startsWith("/reading/"),
   },
   {
-    label: "now",
+    label: "Now",
     href: "/now",
     active: pathname === "/now" || pathname.startsWith("/now/"),
   },
   {
-    label: "work",
+    label: "Work",
     href: "/work",
     active: pathname === "/work" || pathname.startsWith("/work/"),
   },
   {
-    label: "projects",
+    label: "Projects",
     href: "/projects",
     active: pathname === "/projects" || pathname.startsWith("/projects/"),
   },
   {
-    label: "about",
+    label: "About",
     href: "/about",
     active: pathname === "/about" || pathname.startsWith("/about/"),
   },
@@ -58,11 +58,11 @@ const navItems: NavItem[] = [
       <!-- Brand: tile mark + wordmark -->
       <a
         href="/"
-        class="flex items-center gap-2.5 font-display font-medium text-[17px] tracking-tight text-[var(--lumen-ink)] dark:text-[var(--lumen-mist)] no-underline"
-        aria-label="minh — home"
+        class="flex items-center gap-2.5 whitespace-nowrap shrink-0 font-display font-medium text-[17px] tracking-tight text-[var(--fg-1)] no-underline"
+        aria-label="Minh Pham, home"
       >
-        <span class="brand-tile" aria-hidden="true">m</span>
-        <span>minh</span>
+        <span class="brand-tile" aria-hidden="true">M</span>
+        <span>Minh Pham</span>
       </a>
 
       <!-- Nav links -->

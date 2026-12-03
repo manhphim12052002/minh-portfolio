@@ -1,12 +1,12 @@
 ---
-title: "First Post"
+title: "First post"
 description: "What I'm going to share on this site."
 date: "Dec 30 2024"
 ---
 
 This is my first post on this site. I'm excited to share my journey with you.
 
-Tomorrow I will post my recap of 2024 and my goals for 2025. So stay tuned! 
+Tomorrow I'll post my recap of 2024 and my goals for 2025. So stay tuned! 
 
 ## You can expect to see 
 

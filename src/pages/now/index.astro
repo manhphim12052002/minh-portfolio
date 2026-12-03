@@ -17,8 +17,8 @@ const { Content } = latest ? await render(latest) : { Content: undefined };
 <PageLayout title={NOW.TITLE} description={NOW.DESCRIPTION}>
   <Container width="prose">
     <div class="animate space-y-3 pb-10 border-b border-border">
-      <Eyebrow>NOW{latest && <> · <FormattedDate date={latest.data.date} /></>}</Eyebrow>
-      <h1 class="font-display font-medium text-4xl md:text-6xl leading-[1.04] tracking-[-0.03em] text-fg-1">
+      <Eyebrow>Now{latest && <> · <FormattedDate date={latest.data.date} /></>}</Eyebrow>
+      <h1 class="font-display font-medium text-4xl md:text-[44px] leading-[1.05] tracking-[-0.04em] text-fg-1">
         What I'm focused on right now.
       </h1>
       {latest && <p class="lumen-lead">{latest.data.description}</p>}

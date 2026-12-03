@@ -33,19 +33,19 @@ const { Content } = await render(project);
       <Eyebrow>
         <FormattedDate date={project.data.date} /> · {readingTime(project.body)}
       </Eyebrow>
-      <h1 class="font-display font-medium text-4xl md:text-5xl leading-[1.04] tracking-[-0.035em] text-fg-1 text-balance">
+      <h1 class="font-display font-medium text-4xl md:text-[44px] leading-[1.05] tracking-[-0.04em] text-fg-1 text-balance">
         {project.data.title}
       </h1>
       {project.data.description && (
         <p class="lumen-lead">{project.data.description}</p>
       )}
       {(project.data.demoURL || project.data.repoURL) && (
-        <nav class="animate flex gap-2 mt-3">
+        <nav class="animate flex gap-4 mt-3">
           {project.data.demoURL && (
-            <Link href={project.data.demoURL} external>↗ live</Link>
+            <Link href={project.data.demoURL} external>Open the site</Link>
           )}
           {project.data.repoURL && (
-            <Link href={project.data.repoURL} external>↗ repo</Link>
+            <Link href={project.data.repoURL} external>See the code</Link>
           )}
         </nav>
       )}

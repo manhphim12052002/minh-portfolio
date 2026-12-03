@@ -2,7 +2,7 @@ import type { Site, Metadata, Socials } from "@types";
 
 export const SITE: Site = {
   NAME: "Minh Pham",
-  EMAIL: "ngocminhpham@gmail.com",
+  EMAIL: "hello@manhphim.com",
   NUM_POSTS_ON_HOMEPAGE: 3,
   NUM_NOTES_ON_HOMEPAGE: 5,
   NUM_WORKS_ON_HOMEPAGE: 2,
@@ -46,19 +46,19 @@ export const PROJECTS: Metadata = {
 
 export const SOCIALS: Socials = [
   {
-    NAME: "twitter-x",
-    HREF: "https://x.com/MinhPham960831",
+    NAME: "x",
+    HREF: "https://x.com/Manh_Phim",
   },
   {
     NAME: "threads",
     HREF: "https://www.threads.net/@manhphim",
   },
   {
-    NAME: "github",
-    HREF: "https://github.com/manhphim"
-  },
-  {
     NAME: "linkedin",
     HREF: "https://www.linkedin.com/in/minhpham1205/",
+  },
+  {
+    NAME: "github",
+    HREF: "https://github.com/manhphim12052002",
   }
 ];

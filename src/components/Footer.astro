@@ -2,6 +2,8 @@
 import Container from "@components/Container.astro";
 import BackToTop from "@components/BackToTop.astro";
 import { SITE, SOCIALS } from "@consts";
+
+const LABELS: Record<string, string> = { x: "X", threads: "Threads", linkedin: "LinkedIn", github: "GitHub" };
 ---
 
 <footer class="animate border-t border-[var(--border)] mt-20 pt-20 pb-10">
@@ -10,10 +12,10 @@ import { SITE, SOCIALS } from "@consts";
 
       <!-- Left: signoff + mono caption -->
       <div>
-        <div class="font-display font-medium text-xl tracking-tight text-[var(--lumen-ink)] dark:text-[var(--lumen-mist)]">
+        <div class="font-display font-medium text-xl tracking-tight text-[var(--fg-1)]">
           Thanks for reading.
         </div>
-        <div class="font-mono text-[11px] text-[var(--fg-3)] mt-2">
+        <div class="font-mono text-[13px] text-[var(--fg-3)] mt-2">
           — minh · {SITE.EMAIL}
         </div>
       </div>
@@ -22,15 +24,15 @@ import { SITE, SOCIALS } from "@consts";
       <div class="flex flex-wrap items-center gap-4">
 
         <!-- Social links -->
-        <div class="flex items-center gap-3 font-sans text-[13px] font-medium text-[var(--fg-2)]">
+        <div class="flex items-center gap-3 font-sans text-[15px] font-medium text-[var(--fg-2)]">
           {SOCIALS.map((social) => (
             <a
               href={social.HREF}
               target="_blank"
               rel="noopener noreferrer"
-              class="hover:text-[var(--lumen-deep)] transition-colors duration-[180ms] capitalize"
+              class="hover:text-[var(--accent)] transition-colors duration-[120ms]"
             >
-              {social.NAME.replace("-", "/")}
+              {LABELS[social.NAME] ?? social.NAME}
             </a>
           ))}
         </div>

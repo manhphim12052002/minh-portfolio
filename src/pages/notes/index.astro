@@ -29,8 +29,8 @@ const years = Object.keys(notes).sort((a, b) => parseInt(b) - parseInt(a));
 <PageLayout title={NOTES.TITLE} description={NOTES.DESCRIPTION}>
   <Container>
     <div class="animate space-y-3 pb-10 border-b border-border">
-      <Eyebrow>NOTES · {data.length}</Eyebrow>
-      <h1 class="font-display font-medium text-4xl md:text-6xl leading-[1.04] tracking-[-0.03em] text-fg-1">
+      <Eyebrow>Notes · {data.length}</Eyebrow>
+      <h1 class="font-display font-medium text-4xl md:text-[44px] leading-[1.05] tracking-[-0.04em] text-fg-1">
         Short notes from what I'm learning in public.
       </h1>
     </div>
@@ -38,7 +38,7 @@ const years = Object.keys(notes).sort((a, b) => parseInt(b) - parseInt(a));
     <div class="space-y-2 pt-4">
       {years.map(year => (
         <section class="animate">
-          <div class="font-mono text-xs text-fg-3 tracking-wide pt-8 pb-2">— {year}</div>
+          <div class="font-mono text-xs text-fg-3 pt-8 pb-2">— {year}</div>
           {notes[year].map((note) => (
             <a
               href={`/notes/${note.id}`}
@@ -48,8 +48,8 @@ const years = Object.keys(notes).sort((a, b) => parseInt(b) - parseInt(a));
               <div class="font-sans font-semibold text-fg-1 text-base leading-snug tracking-tight group-hover:text-deep transition-colors duration-[220ms]">
                 {note.data.title}
               </div>
-              <span class="font-sans text-[10px] font-medium uppercase tracking-[0.1em] text-fg-3 px-2 py-1 rounded bg-surface-soft">
-                NOTE
+              <span class="font-sans text-[13px] font-medium text-fg-3 px-2 py-1 rounded-[var(--radius-sm)] bg-surface-soft">
+                Note
               </span>
             </a>
           ))}
