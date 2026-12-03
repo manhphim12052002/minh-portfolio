@@ -1,30 +1,26 @@
 ---
 title: "VN-AMS Badminton"
-description: "A phone-first app that runs one badminton club: seasons, sign-ups, waitlists, and payments that settle themselves."
+description: "A phone-first app that runs one badminton club: monthly seasons, sign-ups, passed slots, and payments that check themselves."
 date: "2026-11-01"
 draft: true
 ---
 
-My badminton club used to run on a spreadsheet and a group chat. Who's playing Tuesday? Who paid? Who's taking the last seat? This app answers all three. It's internal and invite-only, so here are pictures instead of a link.
+My badminton club used to run on a spreadsheet and a group chat. Who's playing Sunday? Who paid? Who's taking the last seat? The app answers all three. It's internal and invite-only, so here are pictures instead of a link.
 
-![A session card: Tuesday 1 September, 19:00, 12 of 12 seats left, a 7.50 euro drop-in with a Join button and an Invite a guest button.](./session.jpg)
+![The monthly poll: subscribe to December 2026, four sessions at 5.50 euros each for 22 euros in total, with the dates, times and hall, and a green "Payment verified" notice.](./season.jpg)
 
-A session shows what a player needs to decide: when, where, how many seats are left, and what it costs. One tap joins and sends a payment link.
+Each month opens with a poll. One payment covers every session in the season, and the app confirms the Bunq payment on its own. Nobody has to chase anyone in the chat.
 
-![The admin overview: pending approvals, the current season, the next session with 0 of 12 confirmed, and flagged unpaid payments.](./admin.jpg)
+![The upcoming sessions list with one session open: Sunday 6 December, 13:00 to 15:30, 17 of 47 seats left, with "Pass my slot" and "Invite a guest" buttons.](./session.jpg)
 
-Organizers get one screen for what needs them: approvals, the season, the next session, and payments that didn't match.
+Can't make it? Pass your slot so someone else plays instead of the seat staying empty. Each player can also bring a guest for a free trial.
 
-![A player's session history: three August sessions marked as subscription, drop-in, and passed slot, each with an attendance and a payment status.](./history.jpg)
+![A player's session history: each date with its hall, how the player joined, and whether they were in and paid.](./history.jpg)
 
-Every player can see what they attended and what they owe. A player who can't make it passes the slot instead of leaving a seat empty.
+Every player can see what they attended and what they paid.
 
-## What it does
+![The admin overview: 3 pending approvals, the December 2026 season in its poll, the next session with 30 of 47 confirmed, and no flagged payments.](./admin.jpg)
 
-- Invite-only sign-up, with admin approval.
-- Seasons with one payment, plus single drop-in sessions.
-- Waitlists that promote the next player on their own.
-- One free trial session per guest.
-- Bunq payment links that the app checks by itself.
+Organizers get one screen for what needs them: new members to approve, the season, the next session, and payments that didn't match.
 
 It's built with Next.js, Supabase Postgres, and Cloudflare Workers.
