@@ -8,104 +8,103 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* =========================================================================
-   Satoshi — self-hosted (brand font)
-   ========================================================================= */
-@font-face { font-family: 'Satoshi'; src: url('/fonts/Satoshi-Light.otf') format('opentype'); font-weight: 300; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Satoshi'; src: url('/fonts/Satoshi-Italic.otf') format('opentype'); font-weight: 400; font-style: italic; font-display: swap; }
-@font-face { font-family: 'Satoshi'; src: url('/fonts/Satoshi-Regular.otf') format('opentype'); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Satoshi'; src: url('/fonts/Satoshi-Medium.otf') format('opentype'); font-weight: 500; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Satoshi'; src: url('/fonts/Satoshi-MediumItalic.otf') format('opentype'); font-weight: 500; font-style: italic; font-display: swap; }
-@font-face { font-family: 'Satoshi'; src: url('/fonts/Satoshi-Bold.otf') format('opentype'); font-weight: 700; font-style: normal; font-display: swap; }
-
-/* =========================================================================
-   Lumen Design System — CSS Custom Properties
+   Tokens from the design system (manh-phim-design-system, source/foundations.json).
+   Do not invent values here: change the design system, then copy them over.
+   The old Lumen names are kept as aliases so existing markup keeps working.
    ========================================================================= */
 :root {
-  /* ---- Core palette: calm blue pastels ---- */
-  --lumen-mist:        #F4F7FB;
-  --lumen-cloud:       #E6EEF7;
-  --lumen-sky:         #D6E3F0;
-  --lumen-horizon:     #AEC9E8;
-  --lumen-azure:       #7FA8D4;
-  --lumen-deep:        #4A7AB8;
-  --lumen-ink:         #1E3A5F;
-  --lumen-night:       #0F2038;
+  /* ---- System colors, light ---- */
+  --ds-bg:             #EEF0F3;
+  --ds-surface:        #E2E5EA;
+  --ds-surface-raised: #FFFFFF;
+  --ds-border:         #D3D7DE;
+  --ds-text:           #0B0C0E;
+  --ds-text-muted:     #5D6470;
+  --ds-action:         #1F2DE6;
+  --ds-action-hover:   #1822B8;
+  --ds-on-action:      #FFFFFF;
 
-  /* ---- Warm accent (single, restrained) ---- */
-  --lumen-ember:       #E8B896;
-  --lumen-ember-soft:  #F5E4D6;
+  /* ---- Lumen aliases, mapped to system roles ---- */
+  --lumen-mist:        var(--ds-bg);
+  --lumen-cloud:       var(--ds-surface);
+  --lumen-sky:         var(--ds-surface);
+  --lumen-horizon:     var(--ds-action);
+  --lumen-azure:       var(--ds-action-hover);
+  --lumen-deep:        var(--ds-action);
+  --lumen-ink:         var(--ds-text);
+  --lumen-night:       var(--ds-text);
+  --lumen-ember:       var(--ds-action);       /* one accent only: cobalt */
+  --lumen-ember-soft:  var(--ds-surface);
+  --lumen-paper:       var(--ds-bg);
+  --lumen-white:       var(--ds-surface-raised);
+  --lumen-stone-50:    var(--ds-surface);
+  --lumen-stone-100:   var(--ds-border);
+  --lumen-stone-200:   var(--ds-border);
+  --lumen-stone-300:   #8E8F92;
+  --lumen-stone-400:   #8E8F92;
+  --lumen-stone-500:   var(--ds-text-muted);
+  --lumen-stone-600:   var(--ds-text-muted);
+  --lumen-stone-700:   #2B2D31;
+  --lumen-stone-800:   #202226;
+  --lumen-stone-900:   #17181A;
 
-  /* ---- Neutrals (cool-biased) ---- */
-  --lumen-paper:       #FBFBFC;
-  --lumen-white:       #FFFFFF;
-  --lumen-stone-50:    #F5F6F8;
-  --lumen-stone-100:   #E9ECF1;
-  --lumen-stone-200:   #D4D9E1;
-  --lumen-stone-300:   #B3BAC6;
-  --lumen-stone-400:   #8992A2;
-  --lumen-stone-500:   #5F6A7D;
-  --lumen-stone-600:   #424C5E;
-  --lumen-stone-700:   #2D3544;
-  --lumen-stone-800:   #1B2130;
-  --lumen-stone-900:   #0E1220;
+  /* ---- Semantic ---- */
+  --bg:                var(--ds-bg);
+  --bg-raised:         var(--ds-surface-raised);
+  --bg-sunken:         var(--ds-surface);
+  --surface:           var(--ds-surface-raised);
+  --surface-soft:      var(--ds-surface);
 
-  /* ---- Semantic (light mode default) ---- */
-  --bg:                var(--lumen-mist);
-  --bg-raised:         var(--lumen-white);
-  --bg-sunken:         var(--lumen-cloud);
-  --surface:           var(--lumen-white);
-  --surface-soft:      var(--lumen-stone-50);
+  --fg:                var(--ds-text);
+  --fg-1:              var(--ds-text);
+  --fg-2:              var(--ds-text-muted);
+  --fg-3:              var(--ds-text-muted);
+  --fg-4:              var(--ds-text-muted);
 
-  --fg:                var(--lumen-night);
-  --fg-1:              var(--lumen-night);
-  --fg-2:              #2D3544;
-  --fg-3:              #424C5E;
-  --fg-4:              #5F6A7D;
+  --border:            var(--ds-border);
+  --border-strong:     var(--ds-border);
+  --divider:           var(--ds-border);
 
-  --border:            var(--lumen-stone-100);
-  --border-strong:     var(--lumen-stone-200);
-  --divider:           var(--lumen-stone-100);
+  --accent:            var(--ds-action);
+  --accent-hover:      var(--ds-action-hover);
+  --accent-soft:       var(--ds-surface);
+  --accent-fg:         var(--ds-on-action);
 
-  --accent:            var(--lumen-deep);
-  --accent-hover:      var(--lumen-ink);
-  --accent-soft:       var(--lumen-sky);
-  --accent-fg:         var(--lumen-white);
+  --warm:              var(--ds-action);
+  --warm-soft:         var(--ds-surface);
 
-  --warm:              var(--lumen-ember);
-  --warm-soft:         var(--lumen-ember-soft);
+  --success:           #2E6B3A;
+  --warning:           #8A5300;
+  --danger:            #A3302A;
 
-  --success:           #5B8F7A;
-  --warning:           #C9A05C;
-  --danger:            #B56A6A;
-
-  /* ---- Type families ---- */
-  --font-sans:         'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-display:      'Clash Display', 'Satoshi', -apple-system, sans-serif;
+  /* ---- Type: Reddit Sans for everything, JetBrains Mono for code ---- */
+  --font-sans:         'Reddit Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display:      'Reddit Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-serif:        var(--font-display);
-  --font-mono:         'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+  --font-mono:         'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  /* ---- Type scale ---- */
-  --text-2xs:  11px;
-  --text-xs:   12px;
-  --text-sm:   14px;
-  --text-base: 16px;
-  --text-md:   18px;
-  --text-lg:   22px;
-  --text-xl:   28px;
-  --text-2xl:  36px;
-  --text-3xl:  48px;
-  --text-4xl:  64px;
-  --text-5xl:  88px;
+  /* ---- Type scale (system: 13 / 15 / 17 / 20 / 24 / 32 / 44 / 56) ---- */
+  --text-2xs:  13px;
+  --text-xs:   13px;
+  --text-sm:   15px;
+  --text-base: 17px;
+  --text-md:   17px;
+  --text-lg:   20px;
+  --text-xl:   24px;
+  --text-2xl:  32px;
+  --text-3xl:  44px;
+  --text-4xl:  56px;
+  --text-5xl:  56px;
 
   --leading-tight: 1.1;
-  --leading-snug:  1.25;
-  --leading-normal:1.5;
-  --leading-loose: 1.7;
+  --leading-snug:  1.3;
+  --leading-normal:1.6;
+  --leading-loose: 1.6;
 
-  --tracking-tight:  -0.02em;
+  --tracking-tight:  -0.03em;
   --tracking-normal:  0em;
-  --tracking-wide:    0.04em;
-  --tracking-caps:    0.12em;
+  --tracking-wide:    0em;
+  --tracking-caps:    0em;
 
   /* ---- Spacing (4px base) ---- */
   --space-1: 4px;
@@ -121,59 +120,55 @@
   --space-20: 80px;
   --space-24: 96px;
 
-  /* ---- Radii ---- */
-  --radius-xs: 4px;
+  /* ---- Radii (system: soft) ---- */
+  --radius-xs: 8px;
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 28px;
+  --radius-lg: 20px;
+  --radius-xl: 20px;
   --radius-full: 999px;
 
-  /* ---- Shadows — soft, cool-tinted ---- */
-  --shadow-xs:    0 1px 2px rgba(30, 58, 95, 0.06);
-  --shadow-sm:    0 2px 8px rgba(30, 58, 95, 0.06), 0 1px 2px rgba(30, 58, 95, 0.04);
-  --shadow-md:    0 8px 24px rgba(30, 58, 95, 0.08), 0 2px 6px rgba(30, 58, 95, 0.04);
-  --shadow-lg:    0 24px 48px rgba(30, 58, 95, 0.10), 0 4px 12px rgba(30, 58, 95, 0.05);
-  --shadow-inset: inset 0 1px 2px rgba(30, 58, 95, 0.06);
-  --glow-accent:  0 0 0 4px rgba(74, 122, 184, 0.12);
+  /* ---- Shadow: surface-raised only, no large glows ---- */
+  --shadow-xs:    0 1px 2px rgb(11 12 14 / 0.06);
+  --shadow-sm:    0 1px 2px rgb(11 12 14 / 0.06), 0 6px 16px rgb(11 12 14 / 0.06);
+  --shadow-md:    0 1px 2px rgb(11 12 14 / 0.06), 0 6px 16px rgb(11 12 14 / 0.06);
+  --shadow-lg:    0 1px 2px rgb(11 12 14 / 0.06), 0 6px 16px rgb(11 12 14 / 0.06);
+  --shadow-inset: none;
+  --glow-accent:  0 0 0 3px color-mix(in oklab, var(--ds-action) 24%, transparent);
 
-  /* ---- Motion ---- */
-  --ease-out:    cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-in-out: cubic-bezier(0.6, 0, 0.4, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --dur-fast:    140ms;
-  --dur-base:    220ms;
-  --dur-slow:    420ms;
+  /* ---- Motion (system: 120 / 200 / 320ms) ---- */
+  --ease-out:    cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast:    120ms;
+  --dur-base:    200ms;
+  --dur-slow:    320ms;
 
-  /* ---- Prose link underline (light mode) ---- */
-  --link-underline: rgba(74, 122, 184, 0.18);
+  --link-underline: color-mix(in oklab, var(--accent) 24%, transparent);
 }
 
-/* ---- Dark mode — bridge: Astro Nano uses html.dark; Lumen uses [data-theme="dark"] ---- */
+/* ---- Dark mode: same idea at night (html.dark from the theme toggle) ---- */
 html.dark,
 [data-theme="dark"] {
-  --bg:            var(--lumen-night);
-  --bg-raised:     var(--lumen-stone-800);
-  --bg-sunken:     #0A1525;
-  --surface:       var(--lumen-stone-800);
-  --surface-soft:  var(--lumen-stone-700);
+  --ds-bg:             #0B0C0E;
+  --ds-surface:        #17181A;
+  --ds-surface-raised: #202226;
+  --ds-border:         #2B2D31;
+  --ds-text:           #EEF0F3;
+  --ds-text-muted:     #8E8F92;
+  --ds-action:         #EEF0F3;
+  --ds-action-hover:   #FFFFFF;
+  --ds-on-action:      #0B0C0E;
 
-  --fg-1:          #E6EDF7;
-  --fg-2:          #A8B5CA;
-  --fg-3:          #7A8599;
-  --fg-4:          #5A657A;
+  --lumen-stone-300:   #5D6470;
+  --lumen-stone-400:   #5D6470;
+  --lumen-stone-700:   #D3D7DE;
+  --lumen-stone-800:   #202226;
+  --lumen-stone-900:   #EEF0F3;
 
-  --border:        rgba(255, 255, 255, 0.06);
-  --border-strong: rgba(255, 255, 255, 0.12);
-  --divider:       rgba(255, 255, 255, 0.06);
-
-  --accent:        var(--lumen-horizon);
-  --accent-hover:  var(--lumen-azure);
-  --accent-soft:   rgba(174, 201, 232, 0.14);
-  --accent-fg:     var(--lumen-night);
-
-  /* ---- Prose link underline (dark mode) ---- */
-  --link-underline: rgba(174, 201, 232, 0.22);
+  --success:           #82C893;
+  --warning:           #E8B865;
+  --danger:            #F2978E;
 }
 
 /* =========================================================================
@@ -188,7 +183,7 @@ html.dark,
   --color-sky:            var(--lumen-sky);
   --color-horizon:        var(--lumen-horizon);
   --color-azure:          var(--lumen-azure);
-  --color-deep:           var(--lumen-deep);
+  --color-deep:           var(--accent);
   --color-ink:            var(--lumen-ink);
   --color-night:          var(--lumen-night);
   --color-ember:          var(--lumen-ember);
@@ -236,11 +231,11 @@ html.dark,
   --font-mono:    var(--font-mono);
 
   /* ---- Radii ---- */
-  --radius-xs:   4px;
+  --radius-xs:   8px;
   --radius-sm:   8px;
   --radius-md:   12px;
-  --radius-lg:   18px;
-  --radius-xl:   28px;
+  --radius-lg:   20px;
+  --radius-xl:   20px;
   --radius-full: 999px;
 
   /* ---- Shadows ---- */
@@ -252,11 +247,11 @@ html.dark,
   --shadow-glow:  var(--glow-accent);
 
   /* ---- Motion ---- */
-  --duration-fast: 140ms;
-  --duration-base: 220ms;
-  --duration-slow: 420ms;
-  --ease-out:    cubic-bezier(.2,.8,.2,1);
-  --ease-spring: cubic-bezier(.34,1.56,.64,1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --ease-out:    cubic-bezier(.2,.7,.2,1);
+  --ease-spring: cubic-bezier(.2,.7,.2,1);
 }
 
 html {
@@ -341,12 +336,7 @@ html.scrolled #back-to-top {
    scope so the header auto-respects the theme via plain CSS — no JS needed.
    ========================================================================= */
 :root {
-  --bg-glass: rgba(244, 247, 251, 0.72);
-}
-
-html.dark,
-[data-theme="dark"] {
-  --bg-glass: rgba(14, 32, 56, 0.72);
+  --bg-glass: color-mix(in oklab, var(--bg) 82%, transparent);
 }
 
 #site-header {
@@ -363,31 +353,21 @@ html.scrolled #site-header {
 .brand-tile {
   width: 26px;
   height: 26px;
-  border-radius: 7px;
-  background: var(--lumen-ink);
-  color: var(--lumen-mist);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-fg);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 17px;
   line-height: 1;
   position: relative;
   flex-shrink: 0;
 }
 
-/* Ember dot top-right of brand tile */
-.brand-tile::after {
-  content: '';
-  position: absolute;
-  width: 4px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--lumen-ember);
-  top: 5px;
-  right: 5px;
-}
+
 
 /* =========================================================================
    P2 — Nav links
@@ -412,10 +392,9 @@ html.scrolled #site-header {
 
 .nav-link.active {
   opacity: 1;
-  font-weight: 600;
 }
 
-/* 2px Ember underline for active nav link */
+/* 2px cobalt underline for the active nav link */
 .nav-link.active::after {
   content: '';
   position: absolute;
@@ -423,7 +402,7 @@ html.scrolled #site-header {
   left: 10px;
   right: 10px;
   height: 2px;
-  background: var(--lumen-ember);
+  background: var(--accent);
   border-radius: 2px;
 }
 
@@ -433,7 +412,7 @@ html.scrolled #site-header {
    rgba() values are inlined below.
    ========================================================================= */
 .lumen-underline {
-  background: linear-gradient(to top, rgba(74, 122, 184, 0.18) 0, rgba(74, 122, 184, 0.18) 100%);
+  background: linear-gradient(to top, var(--link-underline) 0, var(--link-underline) 100%);
   background-size: 100% 2px;
   background-position: 0 100%;
   background-repeat: no-repeat;
@@ -442,11 +421,7 @@ html.scrolled #site-header {
 
 .lumen-underline:hover {
   background-size: 100% 100%;
-  color: var(--lumen-ink);
-}
-
-html.dark .lumen-underline:hover {
-  color: var(--lumen-mist);
+  color: var(--fg-1);
 }
 
 /* =========================================================================
@@ -463,7 +438,6 @@ html.dark .lumen-underline:hover {
   height: 6px;
   border-radius: 999px;
   background: var(--success);
-  animation: lumen-pulse 2s ease-in-out infinite;
   flex-shrink: 0;
 }
 
@@ -473,9 +447,9 @@ html.dark .lumen-underline:hover {
    ========================================================================= */
 .lumen-prose {
   font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.65;
-  color: var(--fg-2);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--fg-1);
 }
 
 .lumen-prose p {
@@ -501,12 +475,11 @@ html.dark .lumen-underline:hover {
 .lumen-lead {
   font-family: var(--font-sans);
   font-weight: 400;
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1.5;
   color: var(--fg-2);
   margin: 0 0 40px;
   text-wrap: pretty;
-  letter-spacing: -0.01em;
 }
 
 /* =========================================================================
@@ -520,50 +493,40 @@ html.dark .lumen-underline:hover {
 .prose-lumen :where(h1, h2, h3, h4, h5, h6):not(:where([class~="not-prose"] *)) {
   font-family: var(--font-display);
   font-weight: 500;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
   color: var(--fg-1);
 }
 
 /* h2 specific sizing */
 .prose-lumen :where(h2):not(:where([class~="not-prose"] *)) {
-  font-size: 28px;
-  line-height: 1.25;
+  font-size: 32px;
+  line-height: 1.1;
   margin-top: 40px;
   margin-bottom: 14px;
 }
 
-/* Body paragraphs: 18px Satoshi, 1.7 leading */
+/* Body paragraphs: 17px Reddit Sans, 1.6 leading */
 .prose-lumen :where(p):not(:where([class~="not-prose"] *)) {
   font-family: var(--font-sans);
-  font-size: 18px;
-  line-height: 1.7;
+  font-size: 17px;
+  line-height: 1.6;
   color: var(--fg-1);
-  letter-spacing: -0.005em;
   margin-bottom: 22px;
   text-wrap: pretty;
 }
 
-/* Drop cap on opening paragraph only — Lumen pattern */
-.prose-lumen :where(p):first-child::first-letter {
-  font-family: var(--font-display);
-  font-size: 68px;
-  line-height: 0.85;
-  float: left;
-  padding: 6px 10px 0 0;
-  font-weight: 500;
-  color: var(--lumen-ink);
-}
 
-/* Blockquote → Ember pullquote */
+
+/* Blockquote: a pull quote with a cobalt rule */
 .prose-lumen :where(blockquote):not(:where([class~="not-prose"] *)) {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 26px;
-  line-height: 1.35;
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 1.3;
   color: var(--fg-1);
-  border-left: 2px solid var(--lumen-ember);
+  border-left: 2px solid var(--accent);
   padding-left: 22px;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   margin: 36px 0;
   text-wrap: pretty;
 }
@@ -579,7 +542,7 @@ html.dark .lumen-underline:hover {
 
 /* Body links: animated gradient-swap underline */
 .prose-lumen :where(a):not(:where([class~="not-prose"] *)) {
-  color: var(--lumen-deep);
+  color: var(--accent);
   background: linear-gradient(to top, var(--link-underline) 0, var(--link-underline) 100%);
   background-size: 100% 2px;
   background-position: 0 100%;
@@ -590,7 +553,7 @@ html.dark .lumen-underline:hover {
 
 .prose-lumen :where(a):not(:where([class~="not-prose"] *)):hover {
   background-size: 100% 100%;
-  color: var(--lumen-ink);
+  color: var(--fg-1);
 }
 
 /* Inline code: mono font + soft surface bg */
@@ -598,7 +561,7 @@ html.dark .lumen-underline:hover {
   font-family: var(--font-mono);
   font-size: 0.92em;
   background: var(--surface-soft);
-  padding: 0.1em 0.35em;
-  border-radius: var(--radius-xs);
+  padding: 0.1em 0.25rem;
+  border-radius: var(--radius-sm);
   color: var(--fg-1);
 }

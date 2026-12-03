@@ -15,7 +15,7 @@ const { href, external, underline = true, ...rest } = Astro.props;
   target={external ? "_blank" : "_self"}
   rel={external ? "noopener noreferrer" : undefined}
   class={cn(
-    "inline-block text-current transition-colors duration-base ease-out hover:text-ink dark:hover:text-mist",
+    "inline-block text-current transition-colors duration-base ease-out hover:text-fg-1",
     underline && "lumen-underline"
   )}
   {...rest}>

@@ -14,8 +14,8 @@ const reading = (await getCollection("reading"))
 <PageLayout title={READING.TITLE} description={READING.DESCRIPTION}>
   <Container>
     <div class="animate space-y-3 pb-10 border-b border-border">
-      <Eyebrow>READING · {reading.length}</Eyebrow>
-      <h1 class="font-display font-medium text-4xl md:text-6xl leading-[1.04] tracking-[-0.03em] text-fg-1">
+      <Eyebrow>Reading · {reading.length}</Eyebrow>
+      <h1 class="font-display font-medium text-4xl md:text-[44px] leading-[1.05] tracking-[-0.04em] text-fg-1">
         Books, papers, and references I'm working through.
       </h1>
     </div>
@@ -33,7 +33,7 @@ const reading = (await getCollection("reading"))
                 {entry.data.title}
               </div>
               {entry.data.author && (
-                <div class="font-mono text-xs uppercase tracking-[0.1em] text-fg-3 mt-2">
+                <div class="font-mono text-xs text-fg-3 mt-2">
                   {entry.data.author}
                 </div>
               )}
