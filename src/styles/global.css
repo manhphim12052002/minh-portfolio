@@ -565,3 +565,12 @@ html.scrolled #site-header {
   border-radius: var(--radius-sm);
   color: var(--fg-1);
 }
+
+/* Images in articles and project pages: a hairline and the card radius (system: radius-lg on images).
+   Phone screenshots stay at phone width so they read as a device, not a poster. */
+.prose-lumen :where(img):not(:where([class~="not-prose"] *)) {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  max-width: min(100%, 420px);
+  margin-inline: auto;
+}

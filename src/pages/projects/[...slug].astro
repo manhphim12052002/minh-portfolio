@@ -40,12 +40,12 @@ const { Content } = await render(project);
         <p class="lumen-lead">{project.data.description}</p>
       )}
       {(project.data.demoURL || project.data.repoURL) && (
-        <nav class="animate flex gap-2 mt-3">
+        <nav class="animate flex gap-4 mt-3">
           {project.data.demoURL && (
-            <Link href={project.data.demoURL} external>↗ live</Link>
+            <Link href={project.data.demoURL} external>Open the site</Link>
           )}
           {project.data.repoURL && (
-            <Link href={project.data.repoURL} external>↗ repo</Link>
+            <Link href={project.data.repoURL} external>See the code</Link>
           )}
         </nav>
       )}

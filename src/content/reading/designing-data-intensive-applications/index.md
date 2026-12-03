@@ -6,7 +6,7 @@ author: "Martin Kleppmann"
 sourceURL: "https://dataintensive.net/"
 ---
 
-I am using this as a backbone for distributed-systems fundamentals: storage,
+I'm using this as a backbone for distributed-systems fundamentals: storage,
 replication, consistency, data models, and the tradeoffs that show up when
 software starts carrying real load.
 

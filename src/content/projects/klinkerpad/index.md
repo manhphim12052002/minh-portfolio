@@ -2,6 +2,7 @@
 title: "Klinkerpad"
 description: "A free Dutch course from A1 to B2, on Cloudflare Workers, with a CMS that agents can draft into but never publish."
 date: "2026-11-30"
+demoURL: "https://klinkerpad.ngocminhpham66.workers.dev"
 draft: true
 ---
 
@@ -9,7 +10,7 @@ Klinkerpad is a free Dutch course, from A1 to B2. It has courses, lessons, quizz
 
 It covers the feature set of nederlearn.nl under a new name, with its own design and original content.
 
-## How it is built
+## How it's built
 
 The site is React with TanStack Start, Router, and Query, in TypeScript. It runs on Cloudflare Workers. Accounts and progress live in D1, and guests keep their progress in the browser until they sign in. Then the two merge.
 
