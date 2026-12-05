@@ -1,0 +1,30 @@
+---
+/** A note, essay, reading log or now entry as one linked card (design system: Card). */
+import Arrow from "@components/Arrow.astro";
+
+type Props = {
+  href: string;
+  kind: string;
+  date?: Date;
+  title: string;
+  text?: string;
+  more?: string;
+  variant?: "plain" | "feature" | "action";
+  class?: string;
+  headingLevel?: "h2" | "h3";
+};
+const { href, kind, date, title, text, more = "Read it", variant = "plain", class: extra, headingLevel = "h3" } = Astro.props;
+const Heading = headingLevel;
+const when = date?.toLocaleDateString("en-us", { month: "short", day: "numeric", year: "numeric" });
+---
+
+<a href={href} class:list={["card", "entry", variant !== "plain" && `entry--${variant}`, extra]}>
+  <span class="entry__kind t-meta">
+    <span>{kind}</span>
+    {when && <time datetime={date!.toISOString()}>{when}</time>}
+  </span>
+  <Heading class="entry__title">{title}</Heading>
+  {text && <p class:list={[variant === "feature" ? "entry__quote" : "entry__text"]}>{text}</p>}
+  <slot />
+  <span class="entry__more">{more}<Arrow /></span>
+</a>

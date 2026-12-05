@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import "../styles/site.css";
 import { ClientRouter } from "astro:transitions";
 
 interface Props {
@@ -51,6 +52,9 @@ const ogImage = image ? new URL(image, Astro.url) : null;
 
 <ClientRouter />
 
+<!-- The home hero's one entrance (design system: one 320ms entrance a page). Content shows without script. -->
+<script is:inline>document.documentElement.classList.add("m-enter");setTimeout(()=>document.documentElement.classList.add("m-enter-done"),60);</script>
+
 <script>
   import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
   document.addEventListener("astro:before-swap", (e) =>
@@ -66,7 +70,7 @@ const ogImage = image ? new URL(image, Astro.url) : null;
   function init() {
     preloadTheme();
     onScroll();
-    animate();
+    markTheme();
 
     const backToTop = document.getElementById("back-to-top");
     backToTop?.addEventListener("click", (event) => scrollToTop(event));
@@ -78,18 +82,21 @@ const ogImage = image ? new URL(image, Astro.url) : null;
     lightThemeButton?.addEventListener("click", () => {
       localStorage.setItem("theme", "light");
       toggleTheme(false);
+      markTheme();
     });
 
     const darkThemeButton = document.getElementById("dark-theme-button");
     darkThemeButton?.addEventListener("click", () => {
       localStorage.setItem("theme", "dark");
       toggleTheme(true);
+      markTheme();
     });
 
     const systemThemeButton = document.getElementById("system-theme-button");
     systemThemeButton?.addEventListener("click", () => {
       localStorage.setItem("theme", "system");
       toggleTheme(window.matchMedia("(prefers-color-scheme: dark)").matches);
+      markTheme();
     });
 
     window.matchMedia("(prefers-color-scheme: dark)")
@@ -103,15 +110,25 @@ const ogImage = image ? new URL(image, Astro.url) : null;
     document.addEventListener("scroll", onScroll);
   }
 
-  function animate() {
-    const animateElements = document.querySelectorAll(".animate");
-
-    animateElements.forEach((element, index) => {
-      setTimeout(() => {
-        element.classList.add("show");
-      }, index * 150);
+  // Show which theme button is on (light, dark or system).
+  function markTheme() {
+    const current = localStorage.theme === "light" || localStorage.theme === "dark" ? localStorage.theme : "system";
+    ["light", "dark", "system"].forEach((name) => {
+      document.getElementById(`${name}-theme-button`)?.setAttribute("aria-pressed", String(name === current));
     });
   }
+
+  // "Copy email" buttons: copy, then say so for two seconds.
+  document.addEventListener("click", (event) => {
+    const button = event.target instanceof Element ? event.target.closest("[data-copy]") : null;
+    if (!button) return;
+    const label = button.querySelector("[data-copy-label]") ?? button;
+    navigator.clipboard?.writeText(button.getAttribute("data-copy")).then(() => {
+      const before = label.textContent;
+      label.textContent = "Copied";
+      setTimeout(() => { label.textContent = before; }, 2000);
+    });
+  });
 
   function onScroll() {
     if (window.scrollY > 0) {

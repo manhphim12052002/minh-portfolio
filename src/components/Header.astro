@@ -1,83 +1,30 @@
 ---
-import Container from "@components/Container.astro";
+import { Image } from "astro:assets";
+import avatar from "../assets/avatar.jpg";
 
 const pathname = Astro.url.pathname;
+const under = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
 
-type NavItem = { label: string; href: string; active: boolean };
-
-const navItems: NavItem[] = [
-  {
-    label: "Writing",
-    href: "/writing",
-    active: pathname === "/writing" || pathname.startsWith("/writing/"),
-  },
-  {
-    label: "Notes",
-    href: "/notes",
-    active: pathname === "/notes" || pathname.startsWith("/notes/"),
-  },
-  {
-    label: "Reading",
-    href: "/reading",
-    active: pathname === "/reading" || pathname.startsWith("/reading/"),
-  },
-  {
-    label: "Now",
-    href: "/now",
-    active: pathname === "/now" || pathname.startsWith("/now/"),
-  },
-  {
-    label: "Work",
-    href: "/work",
-    active: pathname === "/work" || pathname.startsWith("/work/"),
-  },
-  {
-    label: "Projects",
-    href: "/projects",
-    active: pathname === "/projects" || pathname.startsWith("/projects/"),
-  },
-  {
-    label: "About",
-    href: "/about",
-    active: pathname === "/about" || pathname.startsWith("/about/"),
-  },
+// Four items at most (design system: Site header). Notes and reading live under Writing, now under About.
+const navItems = [
+  { label: "Projects", href: "/projects", active: under("/projects") },
+  { label: "Work", href: "/work", active: under("/work") },
+  { label: "Writing", href: "/writing", active: under("/writing") || under("/notes") || under("/reading") },
+  { label: "About", href: "/about", active: under("/about") || under("/now") },
 ];
 ---
 
-<!--
-  Sticky glass nav. Background + scrolled divider handled in global.css
-  via #site-header rules (single --bg-glass token, dark scope overrides).
--->
-<header
-  class="sticky top-0 z-50 backdrop-blur-md border-b border-transparent transition-colors duration-[220ms] ease-out"
-  id="site-header"
->
-  <Container>
-    <div class="flex items-center h-16 gap-5">
-
-      <!-- Brand: tile mark + wordmark -->
-      <a
-        href="/"
-        class="flex items-center gap-2.5 whitespace-nowrap shrink-0 font-display font-medium text-[17px] tracking-tight text-[var(--fg-1)] no-underline"
-        aria-label="Minh Pham, home"
-      >
-        <span class="brand-tile" aria-hidden="true">M</span>
-        <span>Minh Pham</span>
-      </a>
-
-      <!-- Nav links -->
-      <nav class="flex items-center gap-1.5 ml-auto overflow-x-auto whitespace-nowrap -mr-6 pr-6 md:mr-0 md:pr-0" aria-label="Primary navigation">
-        {navItems.map((item) => (
-          <a
-            href={item.href}
-            class={`nav-link${item.active ? " active" : ""}`}
-            aria-current={item.active ? "page" : undefined}
-          >
-            {item.label}
-          </a>
-        ))}
-      </nav>
-
-    </div>
-  </Container>
+<header class="site-head nav">
+  <div class="wrap site-head__bar">
+    <a class="skip-link" href="#content">Skip to content</a>
+    <a class="site-name" href="/" aria-label="Minh Pham, home">
+      <Image src={avatar} alt="" width={32} height={32} densities={[1, 2]} loading="eager" />
+      <span>Minh Pham</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      {navItems.map((item) => (
+        <a href={item.href} aria-current={item.active ? "page" : undefined}>{item.label}</a>
+      ))}
+    </nav>
+  </div>
 </header>

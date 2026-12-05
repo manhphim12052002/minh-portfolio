@@ -4,6 +4,14 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/* Only scan the site for class names, not agent docs or plans (they mention classes like focus:outline-none). */
+@source not "../../.agents";
+@source not "../../.claude";
+@source not "../../.codex";
+@source not "../../plans";
+@source not "../../docs";
+@source not "../../writing-samples";
+
 /* Preserve existing `html.dark` toggle (Astro Nano theme switch) */
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -279,13 +287,6 @@ body {
 /* header base styles are handled by Header.astro (sticky + glass).
    The old fixed/glass rules were replaced in P2. */
 
-main {
-  @apply flex-1 py-16 md:py-20;
-}
-
-footer {
-  @apply py-5 text-sm;
-}
 
 article {
   /* Typography plugin classes for fallback; Lumen prose overrides applied via .prose-lumen on detail pages */
@@ -308,17 +309,6 @@ strong {
   color: var(--fg-1);
 }
 
-/* ---- Scroll-triggered entrance animation using Lumen motion tokens ---- */
-.animate {
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
-}
-
-.animate.show {
-  opacity: 1;
-  transform: translateY(0);
-}
 
 /* ---- Back-to-top visibility controlled by .scrolled on html ---- */
 html #back-to-top {

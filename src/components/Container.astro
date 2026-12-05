@@ -4,10 +4,8 @@ type Props = {
 };
 
 const { width = "app" } = Astro.props;
-
-const maxWidth = width === "prose" ? "max-w-[640px]" : "max-w-[1120px]";
 ---
 
-<div class={`mx-auto ${maxWidth} px-6 md:px-8`}>
+<div class:list={["wrap", width === "prose" && "wrap--prose"]}>
   <slot />
 </div>

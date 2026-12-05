@@ -25,11 +25,11 @@ const { Content } = await render(note);
 
 <PageLayout title={note.data.title} description={note.data.description}>
   <Container width="prose">
-    <div class="animate">
+    <div>
       <BackToPrev href="/notes">Back to notes</BackToPrev>
     </div>
 
-    <div class="my-10 space-y-3 animate">
+    <div class="my-10 space-y-3 ">
       <Eyebrow>
         <FormattedDate date={note.data.date} /> · {readingTime(note.body)} · Note
       </Eyebrow>
@@ -39,7 +39,7 @@ const { Content } = await render(note);
       <p class="lumen-lead">{note.data.description}</p>
     </div>
 
-    <article class="animate prose prose-lumen dark:prose-invert max-w-none">
+    <article class="prose prose-lumen dark:prose-invert max-w-none">
       <Content />
     </article>
   </Container>

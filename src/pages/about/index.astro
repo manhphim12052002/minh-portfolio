@@ -1,31 +1,71 @@
 ---
+/* About (design system layout "about"): photo and bio, now, experience, contact. */
+import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
 import PageLayout from "@layouts/PageLayout.astro";
-import Container from "@components/Container.astro";
-import Eyebrow from "@components/Eyebrow.astro";
+import EntryCard from "@components/EntryCard.astro";
+import Arrow from "@components/Arrow.astro";
+import { dateRange } from "@lib/utils";
+import { SITE } from "@consts";
+import avatar from "../../assets/avatar.jpg";
+
+const [now] = (await getCollection("now"))
+  .filter((entry) => !entry.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const nowFirstParagraph = now?.body?.trim().split(/\n\s*\n/)[0].replace(/\s+/g, " ");
+const work = (await getCollection("work")).sort((a, b) => b.data.dateStart.valueOf() - a.data.dateStart.valueOf());
 ---
 
 <PageLayout title="About" description="A few words about who I am and what I'm thinking about.">
-  <Container>
-    <div class="animate space-y-3">
-      <Eyebrow>About</Eyebrow>
-      <h1 class="font-display font-medium text-4xl md:text-[44px] leading-[1.05] tracking-[-0.04em] text-fg-1 mt-3">
-        Hi, I'm Minh.
-      </h1>
+  <section class="intro" aria-labelledby="page-h">
+    <div class="wrap about">
+      <Image class="about__photo" src={avatar} alt="My avatar: an illustrated portrait with light blue hair and orange sunglasses." width={360} height={360} densities={[1, 2]} loading="eager" />
+      <div class="about__bio">
+        <h1 id="page-h" class="t-h1">Hi, I'm Minh.</h1>
+        <p class="t-lead">
+          Engineer at TomTom in Amsterdam. Writing about distributed systems,
+          what I'm learning along the way, and the life around the work.
+        </p>
+        <p>
+          This site is my public workbench: long-form essays when an idea has settled,
+          short notes while I'm still figuring it out, reading logs for the technical
+          backbone, and occasional life texture from Amsterdam.
+        </p>
+        <p>
+          The thread through it all is technical growth: how backend systems scale,
+          how engineering judgment forms, and what remains human around the work.
+        </p>
+        <div class="btn-row" style="margin-top:var(--space-2)">
+          <a class="btn btn-primary" href={`mailto:${SITE.EMAIL}`}>Email me<Arrow /></a>
+          <button class="btn btn-secondary" type="button" data-copy={SITE.EMAIL}><span data-copy-label>Copy the address</span></button>
+        </div>
+      </div>
     </div>
-    <div class="animate mt-10 space-y-4 max-w-prose">
-      <p class="font-sans text-xl text-fg-2 leading-snug tracking-[-0.01em]">
-        Engineer at TomTom in Amsterdam. Writing about distributed systems,
-        what I'm learning along the way, and the life around the work.
-      </p>
-      <p class="font-sans text-base text-fg-2 leading-relaxed">
-        This site is my public workbench: long-form essays when an idea has settled,
-        short notes while I am still figuring it out, reading logs for the technical
-        backbone, and occasional life texture from Amsterdam.
-      </p>
-      <p class="font-sans text-base text-fg-2 leading-relaxed">
-        The thread through it all is technical growth: how backend systems scale,
-        how engineering judgment forms, and what remains human around the work.
-      </p>
+  </section>
+
+  <section class="sec" style="padding-top:var(--space-8)" aria-labelledby="about-now-h">
+    <div class="wrap grid12">
+      <div style="grid-column: 1 / span 7; display:grid; gap:var(--space-6); align-content:start">
+        <h2 id="about-now-h" class="t-h2">Right now</h2>
+        {now && (
+          <EntryCard href="/now" kind="Now" date={now.data.date} title={`What I'm doing in ${now.data.title}`} text={nowFirstParagraph} more="Read the whole update" variant="feature" />
+        )}
+      </div>
+      <div style="grid-column: 8 / span 5; display:grid; gap:var(--space-6); align-content:start">
+        <h2 class="t-h2">Experience</h2>
+        <ol class="timeline" style="grid-column:auto" aria-label="Roles">
+          {work.map((entry) => (
+            <li style="grid-template-columns:minmax(0,1fr);padding:var(--space-4) 0">
+              <div>
+                <h3 class="timeline__co">{entry.data.company}</h3>
+                <p class="timeline__role">{entry.data.role}</p>
+                <span class="t-meta">{dateRange(entry.data.dateStart, entry.data.dateEnd)}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <a class="link link-arrow" href="/work">What I did in each role<Arrow /></a>
+      </div>
     </div>
-  </Container>
+  </section>
 </PageLayout>

@@ -1,39 +1,29 @@
 ---
 import { getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
-import Container from "@components/Container.astro";
-import ArrowCard from "@components/ArrowCard.astro";
-import Eyebrow from "@components/Eyebrow.astro";
+import PageIntro from "@components/PageIntro.astro";
+import ProjectCard from "@components/ProjectCard.astro";
 import { PROJECTS } from "@consts";
 
 const projects = (await getCollection("projects"))
-  .filter(project => !project.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  .filter((project) => !project.data.draft)
+  .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
 ---
 
 <PageLayout title={PROJECTS.TITLE} description={PROJECTS.DESCRIPTION}>
-  <Container>
-    <!-- Hero -->
-    <div class="animate space-y-3 pb-10 border-b border-border">
-      <Eyebrow>Projects · {projects.length}</Eyebrow>
-      <h1 class="font-display font-medium text-4xl md:text-[44px] leading-[1.05] tracking-[-0.04em] text-fg-1">
-        Small things I've built on the side.
-      </h1>
+  <PageIntro
+    title="Things I've built on the side."
+    lead="Each one started with something in my own week: converting files, learning Dutch, running a badminton club. Every page has pictures or a deck you can step through."
+  />
+  <section class="sec" style="padding-top:0" aria-label="Projects">
+    <div class="wrap">
+      {projects.length ? (
+        <div class="projects">
+          {projects.map((project, i) => <ProjectCard project={project} headingLevel="h2" eager={i < 3} />)}
+        </div>
+      ) : (
+        <p class="t-lead">Public side projects will show up here when they have something real to say.</p>
+      )}
     </div>
-
-    <!-- Project grid -->
-    {projects.length ? (
-      <ul class="animate grid grid-cols-1 md:grid-cols-2 gap-5 pt-10">
-        {projects.map((project) => (
-          <li>
-            <ArrowCard entry={project} />
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <p class="animate font-sans text-base text-fg-2 leading-relaxed pt-10 max-w-prose">
-        Public side projects will show up here when they have something real to say.
-      </p>
-    )}
-  </Container>
+  </section>
 </PageLayout>

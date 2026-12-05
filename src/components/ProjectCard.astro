@@ -1,0 +1,32 @@
+---
+/**
+ * Project card (design system: Project card). Visual, title, a one-line outcome with a real number, tools.
+ * The whole card is one link to the project page.
+ */
+import type { CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
+import ToolTags from "@components/ToolTags.astro";
+import Arrow from "@components/Arrow.astro";
+
+type Props = { project: CollectionEntry<"projects">; headingLevel?: "h2" | "h3"; eager?: boolean };
+const { project, headingLevel = "h3", eager = false } = Astro.props;
+const { title, description, outcome, tools, cover, coverDark, coverLayout = "object" } = project.data;
+const Heading = headingLevel;
+const widths = coverLayout === "window" ? [640, 960, 1280] : [400, 640, 800];
+const sizes = "(min-width: 1080px) 360px, (min-width: 768px) 46vw, 92vw";
+const alt = `${title}: ${description}`;
+---
+
+<a class="card project-card" href={`/projects/${project.id}`}>
+  {cover && (
+    <div class:list={["project-card__media", `project-card__media--${coverLayout}`]}>
+      <Image src={cover} alt={alt} widths={widths} sizes={sizes} class:list={[coverDark && "only-light"]} loading={eager ? "eager" : "lazy"} />
+      {coverDark && <Image src={coverDark} alt="" widths={widths} sizes={sizes} class="only-dark" loading="lazy" />}
+    </div>
+  )}
+  <div class="project-card__body">
+    <Heading class="project-card__title">{title}<Arrow /></Heading>
+    <p class="project-card__outcome">{outcome ?? description}</p>
+    <ToolTags tools={tools} />
+  </div>
+</a>

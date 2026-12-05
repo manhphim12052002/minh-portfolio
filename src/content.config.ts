@@ -52,18 +52,34 @@ const work = defineCollection({
     role: z.string(),
     dateStart: z.coerce.date(),
     dateEnd: z.union([z.coerce.date(), z.string()]),
+    /** Tools named in the entry, by the ids in src/lib/tools.ts. */
+    tools: z.array(z.string()).max(4).optional(),
   }),
 });
 
 const projects = defineCollection({
   loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/projects" }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
     draft: z.boolean().optional(),
     demoURL: z.string().optional(),
     repoURL: z.string().optional(),
+    /** One line with a real, checkable fact. Shown on the project card. */
+    outcome: z.string().optional(),
+    /** Up to four tools, by the names in src/lib/tools.ts. */
+    tools: z.array(z.string()).max(4).optional(),
+    /** The card picture on the home page and the projects index. */
+    cover: image().optional(),
+    coverDark: image().optional(),
+    /** A different picture of the same project for the home page's opening wall, so no picture shows twice. */
+    heroImage: image().optional(),
+    heroImageDark: image().optional(),
+    /** How the cover sits in its frame: a cut-out centred, a window running off the corner, or a phone screen. */
+    coverLayout: z.enum(["object", "window", "phone"]).optional(),
+    /** Home page order: lower comes first. */
+    order: z.number().optional(),
   }),
 });
 

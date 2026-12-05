@@ -1,0 +1,18 @@
+---
+/** The top of every index page: an h1, a lead, and an optional slot on the right. */
+type Props = { title: string; lead?: string; muted?: string };
+const { title, lead, muted } = Astro.props;
+const split = Astro.slots.has("default");
+---
+
+<section class:list={["intro", split && "intro--split"]} aria-labelledby="page-h">
+  <div class="wrap">
+    <div class="intro__inner">
+      <div style="display:grid;gap:var(--space-4)">
+        <h1 id="page-h" class="t-h1">{title}{muted && <> <span class="t-muted">{muted}</span></>}</h1>
+        {lead && <p class="t-lead">{lead}</p>}
+      </div>
+      {split && <div><slot /></div>}
+    </div>
+  </div>
+</section>

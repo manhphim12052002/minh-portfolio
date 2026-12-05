@@ -1,0 +1,20 @@
+---
+import { tool } from "@lib/tools";
+
+type Props = { tools?: string[]; label?: string };
+const { tools = [], label = "Built with" } = Astro.props;
+---
+
+{tools.length > 0 && (
+  <ul class="tags" aria-label={label}>
+    {tools.map((id) => {
+      const t = tool(id);
+      return (
+        <li class="tag">
+          {t.icon && <img src={t.icon} alt="" width="14" height="14" class:list={[t.ink && "ic-ink", t.dim && "ic-dim"]} loading="lazy" />}
+          {t.name}
+        </li>
+      );
+    })}
+  </ul>
+)}

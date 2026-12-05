@@ -1,62 +1,55 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content";
+/* The writing hub: essays, notes and the reading log on one page (nav: Writing). */
+import { getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
-import Container from "@components/Container.astro";
-import Eyebrow from "@components/Eyebrow.astro";
-import FormattedDate from "@components/FormattedDate.astro";
+import PageIntro from "@components/PageIntro.astro";
+import EntryCard from "@components/EntryCard.astro";
+import Arrow from "@components/Arrow.astro";
 import { BLOG } from "@consts";
 
-const data = (await getCollection("writing"))
-  .filter(post => !post.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const live = <T extends { data: { draft?: boolean; date: Date } }>(items: T[]) =>
+  items.filter((item) => !item.data.draft).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-type Acc = {
-  [year: string]: CollectionEntry<"writing">[];
-}
+const essays = live(await getCollection("writing"));
+const notes = live(await getCollection("notes"));
+const reading = live(await getCollection("reading"));
 
-const posts = data.reduce((acc: Acc, post) => {
-  const year = post.data.date.getFullYear().toString();
-  if (!acc[year]) {
-    acc[year] = [];
-  }
-  acc[year].push(post);
-  return acc;
-}, {});
-
-const years = Object.keys(posts).sort((a, b) => parseInt(b) - parseInt(a));
+const groups = [
+  { id: "essays", title: "Essays", muted: "Once an idea has settled.", href: null, linkLabel: "", kind: "Essay", base: "/writing", items: essays },
+  { id: "notes", title: "Notes", muted: "Short, while I'm still figuring it out.", href: "/notes", linkLabel: "All notes", kind: "Note", base: "/notes", items: notes },
+  { id: "reading", title: "Reading log", muted: "The books and papers behind the notes.", href: "/reading", linkLabel: "The whole reading log", kind: "Reading", base: "/reading", items: reading },
+].filter((g) => g.items.length);
 ---
 
 <PageLayout title={BLOG.TITLE} description={BLOG.DESCRIPTION}>
-  <Container>
-    <!-- Hero -->
-    <div class="animate space-y-3 pb-10 border-b border-border">
-      <Eyebrow>Writing · {data.length} posts</Eyebrow>
-      <h1 class="font-display font-medium text-4xl md:text-[44px] leading-[1.05] tracking-[-0.04em] text-fg-1">
-        Notes, essays, and the occasional talk.
-      </h1>
-    </div>
-
-    <!-- Posts by year -->
-    <div class="space-y-2 pt-4">
-      {years.map(year => (
-        <section class="animate">
-          <div class="font-mono text-xs text-fg-3 pt-8 pb-2">— {year}</div>
-          {posts[year].map((post) => (
-            <a
-              href={`/writing/${post.id}`}
-              class="grid grid-cols-[80px_1fr_auto] gap-5 py-4 border-t border-border items-baseline group hover:pl-2.5 transition-[padding] duration-[220ms] ease-out"
-            >
-              <FormattedDate date={post.data.date} />
-              <div class="font-sans font-semibold text-fg-1 text-base leading-snug tracking-tight group-hover:text-deep transition-colors duration-[220ms]">
-                {post.data.title}
-              </div>
-              <span class="font-sans text-[13px] font-medium text-fg-3 px-2 py-1 rounded-[var(--radius-sm)] bg-surface-soft">
-                Essay
-              </span>
-            </a>
+  <PageIntro
+    title="Writing."
+    muted="Essays, notes and what I'm reading."
+    lead="I write short notes while an idea is still rough and longer essays when it has settled enough to be useful."
+  />
+  {groups.map((group) => (
+    <section class="sec" style="padding-top:0;padding-bottom:var(--space-16)" aria-labelledby={`${group.id}-h`}>
+      <div class="wrap">
+        <div class="sec-head sec-head--split" style="margin-bottom:var(--space-6)">
+          <div style="display:grid;gap:var(--space-2)">
+            <h2 id={`${group.id}-h`} class="t-h2">{group.title}</h2>
+            <p class="t-muted" style="margin:0">{group.muted}</p>
+          </div>
+          {group.href && <a class="link link-arrow" href={group.href}>{group.linkLabel}<Arrow /></a>}
+        </div>
+        <div class="cards3">
+          {group.items.map((item) => (
+            <EntryCard
+              href={`${group.base}/${item.id}`}
+              kind={group.id === "reading" && "author" in item.data && item.data.author ? `Reading · ${item.data.author}` : group.kind}
+              date={group.id === "reading" ? undefined : item.data.date}
+              title={item.data.title}
+              text={item.data.description}
+              more={group.id === "reading" ? "Open my notes" : "Read it"}
+            />
           ))}
-        </section>
-      ))}
-    </div>
-  </Container>
+        </div>
+      </div>
+    </section>
+  ))}
 </PageLayout>

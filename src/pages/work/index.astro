@@ -1,60 +1,47 @@
 ---
 import { getCollection, render } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
-import Container from "@components/Container.astro";
-import Eyebrow from "@components/Eyebrow.astro";
+import PageIntro from "@components/PageIntro.astro";
+import ToolTags from "@components/ToolTags.astro";
 import { dateRange } from "@lib/utils";
 import { WORK } from "@consts";
 
-const collection = (await getCollection("work"))
-  .sort((a, b) => new Date(b.data.dateStart).valueOf() - new Date(a.data.dateStart).valueOf());
-
 const work = await Promise.all(
-  collection.map(async (item) => {
-    const { Content } = await render(item);
-    return { ...item, Content };
-  })
+  (await getCollection("work"))
+    .sort((a, b) => b.data.dateStart.valueOf() - a.data.dateStart.valueOf())
+    .map(async (item) => ({ ...item, Content: (await render(item)).Content })),
 );
-
-// Compute year range for eyebrow (handle "Current" as string endDate)
-const startYear = work.length
-  ? Math.min(...work.map(e => e.data.dateStart.getFullYear()))
-  : new Date().getFullYear();
-const endYear = work.some(e => typeof e.data.dateEnd === "string")
-  ? "Present"
-  : Math.max(...work.map(e => (e.data.dateEnd as Date).getFullYear())).toString();
+const [current, ...earlier] = work;
 ---
 
 <PageLayout title={WORK.TITLE} description={WORK.DESCRIPTION}>
-  <Container>
-    <!-- Hero -->
-    <div class="animate space-y-3 pb-10 border-b border-border">
-      <Eyebrow>Work · {startYear}—{endYear}</Eyebrow>
-      <h1 class="font-display font-medium text-4xl md:text-[44px] leading-[1.05] tracking-[-0.04em] text-fg-1">
-        Where I've shipped.
-      </h1>
+  <PageIntro title="Where I've worked." muted="Four teams since 2023." lead="From data feeds for events and tourism to map-data pipelines for the TomTom Orbis Map." />
+  <section class="sec" style="padding-top:0" aria-label="Roles">
+    <div class="wrap grid12">
+      {current && (
+        <div class="now-role">
+          <span class="t-meta">{dateRange(current.data.dateStart, current.data.dateEnd)}</span>
+          <h2 class="now-role__co">{current.data.company}</h2>
+          <p class="t-muted" style="margin:0">{current.data.role}</p>
+          <div class="now-role__line"><current.Content /></div>
+          <ToolTags tools={current.data.tools} label="Tools I use there" />
+        </div>
+      )}
+      <ol class="timeline" aria-label="Earlier roles">
+        {earlier.map((entry) => (
+          <li>
+            <span class="t-meta">{dateRange(entry.data.dateStart, entry.data.dateEnd)}</span>
+            <div style="display:grid;gap:var(--space-3)">
+              <div>
+                <h2 class="timeline__co">{entry.data.company}</h2>
+                <p class="timeline__role">{entry.data.role}</p>
+                <entry.Content />
+              </div>
+              <ToolTags tools={entry.data.tools} label="Tools" />
+            </div>
+          </li>
+        ))}
+      </ol>
     </div>
-
-    <!-- Work entries -->
-    <ul class="divide-y divide-border">
-      {work.map(entry => (
-        <li class="animate py-8">
-          <div class="flex flex-wrap gap-x-4 gap-y-1 items-baseline mb-4">
-            <span class="font-mono text-xs text-fg-3">
-              {dateRange(entry.data.dateStart, entry.data.dateEnd)}
-            </span>
-            <span class="font-display font-semibold text-xl text-fg-1">
-              {entry.data.company}
-            </span>
-            <span class="font-sans text-sm text-fg-2">
-              {entry.data.role}
-            </span>
-          </div>
-          <article class="lumen-prose">
-            <entry.Content />
-          </article>
-        </li>
-      ))}
-    </ul>
-  </Container>
+  </section>
 </PageLayout>

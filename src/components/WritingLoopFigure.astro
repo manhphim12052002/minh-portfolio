@@ -1,0 +1,25 @@
+---
+/**
+ * How the writing on this site grows: reading feeds notes, notes settle into essays.
+ * Counts are the published entries. Drawn in currentColor so it sits on any card; the essays node is filled
+ * because it is the part that matters (design system: figures, one highlighted part).
+ */
+type Props = { reading: number; notes: number; essays: number };
+const { reading, notes, essays } = Astro.props;
+const nodes = [
+  { x: 0, label: "Reading", n: reading },
+  { x: 108, label: "Notes", n: notes },
+  { x: 216, label: "Essays", n: essays, on: true },
+];
+---
+
+<svg class="loop-fig" viewBox="0 0 300 64" role="img" aria-label={`Reading feeds notes, and notes settle into essays: ${reading} reading logs, ${notes} notes, ${essays} essays so far.`}>
+  {nodes.map((node, i) => (
+    <g transform={`translate(${node.x} 0)`}>
+      <rect x="0.75" y="0.75" width="82.5" height="62.5" rx="12" fill={node.on ? "currentColor" : "none"} stroke="currentColor" stroke-width="1.5" />
+      <text x="42" y="30" text-anchor="middle" class="loop-fig__n" fill={node.on ? "var(--loop-on-ink)" : "currentColor"}>{node.n}</text>
+      <text x="42" y="48" text-anchor="middle" class="loop-fig__l" fill={node.on ? "var(--loop-on-ink)" : "currentColor"}>{node.label}</text>
+      {i < nodes.length - 1 && <path d="M88 32h18m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />}
+    </g>
+  ))}
+</svg>

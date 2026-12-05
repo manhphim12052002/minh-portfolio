@@ -1,186 +1,217 @@
 ---
+/*
+  Home, 2026-12 redesign (design-taste-frontend, inside manh-phim-design-system).
+  kind: personal portfolio of a software engineer (checked as "service": a person is hired).
+  sections: hero (words + a wall of the real work) · projects · work · learning · close.
+  motion: the hero enters once (320ms); every link, button and card answers hover; nothing loops,
+  nothing reveals on scroll (design system: motion). No dealt moment: the design system rules them out.
+*/
 import { getCollection, render } from "astro:content";
-import Container from "@components/Container.astro";
+import { Image } from "astro:assets";
 import PageLayout from "@layouts/PageLayout.astro";
-import ArrowCard from "@components/ArrowCard.astro";
-import Link from "@components/Link.astro";
-import Eyebrow from "@components/Eyebrow.astro";
-import FormattedDate from "@components/FormattedDate.astro";
+import ProjectCard from "@components/ProjectCard.astro";
+import EntryCard from "@components/EntryCard.astro";
+import Arrow from "@components/Arrow.astro";
+import WritingLoopFigure from "@components/WritingLoopFigure.astro";
 import { dateRange } from "@lib/utils";
-import { SITE, HOME } from "@consts";
+import { tool } from "@lib/tools";
+import { SITE, HOME, SOCIALS } from "@consts";
+import avatar from "../assets/avatar.jpg";
 
-const writing = (await getCollection("writing"))
-  .filter(post => !post.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
-
-const notes = (await getCollection("notes"))
-  .filter(note => !note.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, SITE.NUM_NOTES_ON_HOMEPAGE);
-
-const reading = (await getCollection("reading"))
-  .filter(entry => !entry.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 1);
-
-const now = (await getCollection("now"))
-  .filter(entry => !entry.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 1);
+const live = <T extends { data: { draft?: boolean; date: Date } }>(items: T[]) =>
+  items.filter((item) => !item.data.draft).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
 const projects = (await getCollection("projects"))
-  .filter(project => !project.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, SITE.NUM_PROJECTS_ON_HOMEPAGE);
-
-const allwork = (await getCollection("work"))
-  .sort((a, b) => new Date(b.data.dateStart).valueOf() - new Date(a.data.dateStart).valueOf())
-  .slice(0, SITE.NUM_WORKS_ON_HOMEPAGE);
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
+const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
+const [essay] = live(await getCollection("writing"));
+const [note] = live(await getCollection("notes"));
+const [reading] = live(await getCollection("reading"));
+const [now] = live(await getCollection("now"));
+const counts = {
+  reading: live(await getCollection("reading")).length,
+  notes: live(await getCollection("notes")).length,
+  essays: live(await getCollection("writing")).length,
+};
+const nowFirstParagraph = now?.body?.trim().split(/\n\s*\n/)[0].replace(/\s+/g, " ");
 
 const work = await Promise.all(
-  allwork.map(async (item) => {
-    const { Content } = await render(item);
-    return { ...item, Content };
-  })
+  (await getCollection("work"))
+    .sort((a, b) => b.data.dateStart.valueOf() - a.data.dateStart.valueOf())
+    .map(async (entry) => ({ ...entry, Content: (await render(entry)).Content })),
 );
+const [current, ...earlier] = work;
+
+// Profiles in the order the design system lists them (decision 2026-12-03), with their real logos.
+const PROFILES = [
+  { name: "X", handle: "@Manh_Phim", href: SOCIALS.find((s) => s.NAME === "x")?.HREF, icon: "/icons/x.svg", ink: true },
+  { name: "Threads", handle: "@manhphim", href: SOCIALS.find((s) => s.NAME === "threads")?.HREF, icon: "/icons/threads-icon.svg", ink: true },
+  { name: "LinkedIn", handle: "minhpham1205", href: SOCIALS.find((s) => s.NAME === "linkedin")?.HREF, icon: "/icons/linkedin-icon.svg" },
+  { name: "GitHub", handle: "manhphim12052002", href: SOCIALS.find((s) => s.NAME === "github")?.HREF, icon: "/icons/github-icon.svg", ink: true },
+];
+
+// The opening wall: a different picture of each project than its card uses below.
+const wall = [
+  { project: byId["vn-ams-badminton"], tile: "phone" },
+  { project: byId["pomelo"], tile: "object" },
+  { project: byId["klinkerpad"], tile: "dark" },
+].filter((w) => w.project?.data.heroImage);
+const wallAlt: Record<string, string> = {
+  "vn-ams-badminton": "VN-AMS Badminton on a phone: the upcoming sessions, with Sunday 6 December open, 17 of 47 seats left, and buttons to pass the slot or invite a guest.",
+  pomelo: "Pomelo's wheel around a dragged PNG file, with JPG, HEIC, WEBP, TIFF, BMP, GIF and PDF to pick from.",
+  klinkerpad: "Three Klinkerpad exercise cards: a clock reading kwart over drie, het huis for de or het, and a sentence builder.",
+};
 ---
 
 <PageLayout title={HOME.TITLE} description={HOME.DESCRIPTION}>
-  <Container>
 
-    <!-- Hero -->
-    <section class="animate space-y-5 pb-16 border-b border-border">
-      <Eyebrow pulse>Available in 2026</Eyebrow>
-      <h1 class="font-display font-medium text-[44px] md:text-[56px] leading-[1.05] tracking-[-0.04em] text-fg-1">
-        Building quiet software,<br/>
-        <em class="not-italic font-medium text-fg-2">one careful detail at a time.</em>
-      </h1>
-      <p class="font-sans text-xl text-fg-2 mt-5 max-w-prose leading-snug tracking-[-0.01em]">
-        Engineer at TomTom in Amsterdam. Writing about distributed systems,
-        what I'm learning along the way, and the life around the work.
-      </p>
-    </section>
-
-    <div class="space-y-16 pt-16">
-
-      <!-- Selected writing -->
-      <section class="animate space-y-6">
-        <div class="flex flex-wrap gap-y-2 items-center justify-between">
-          <h2 class="font-display font-medium text-2xl text-fg-1 tracking-tight">Recent writing. <span class="text-fg-2">What I've been thinking about.</span></h2>
-          <Link href="/writing">See all</Link>
+  <!-- Hero: who, what, one hard fact, and the work itself -->
+  <section class="hero" data-enter aria-labelledby="hero-h">
+    <div class="wrap">
+    <div class="hero-text grid12 hero__grid">
+      <div class="hero__text">
+        <p class="hero__hello enter">
+          <Image src={avatar} alt="" width={56} height={56} densities={[1, 2]} loading="eager" />
+          Hi, I'm Minh.
+        </p>
+        <h1 id="hero-h" class="t-h1 t-h1--xl enter">Software engineer who builds the whole product.</h1>
+        <p class="t-lead enter">
+          Engineer at TomTom in Amsterdam. Writing about distributed systems,
+          what I'm learning along the way, and the life around the work.
+        </p>
+        <div class="btn-row enter">
+          <a class="btn btn-primary" href={`mailto:${SITE.EMAIL}`}>Email me<Arrow /></a>
+          <a class="btn btn-secondary" href="#projects">See my projects</a>
         </div>
-        <ul class="flex flex-col gap-4">
-          {writing.map(post => (
-            <li>
-              <a
-                href={`/writing/${post.id}`}
-                class="flex items-baseline gap-5 py-3 border-t border-border group hover:pl-2 transition-[padding] duration-[220ms] ease-out"
-              >
-                <FormattedDate date={post.data.date} />
-                <span class="font-sans font-semibold text-fg-1 text-base leading-snug tracking-tight group-hover:text-deep transition-colors duration-[220ms]">
-                  {post.data.title}
-                </span>
-              </a>
-            </li>
+      </div>
+      <div class="hero__media">
+        <div class="wall">
+          {wall.map(({ project, tile }) => (
+            <a class:list={["wall__tile", `wall__tile--${tile}`]} href={`/projects/${project.id}`} aria-label={`${project.data.title} project`}>
+              <Image
+                src={project.data.heroImage!}
+                alt={wallAlt[project.id] ?? project.data.description}
+                widths={[320, 480, 720]}
+                sizes="(min-width: 1080px) 300px, (min-width: 768px) 40vw, 46vw"
+                loading="eager"
+                class:list={[project.data.heroImageDark && "only-light"]}
+              />
+              {project.data.heroImageDark && (
+                <Image src={project.data.heroImageDark} alt="" widths={[320, 480, 720]} sizes="(min-width: 1080px) 300px, 46vw" loading="eager" class="only-dark" />
+              )}
+            </a>
           ))}
-        </ul>
-      </section>
-
-      <!-- Recent notes -->
-      <section class="animate space-y-6">
-        <div class="flex flex-wrap gap-y-2 items-center justify-between">
-          <h2 class="font-display font-medium text-2xl text-fg-1 tracking-tight">Recent notes. <span class="text-fg-2">Learning in public.</span></h2>
-          <Link href="/notes">See all</Link>
         </div>
-        <ul class="flex flex-col gap-4">
-          {notes.map(note => (
-            <li>
-              <a
-                href={`/notes/${note.id}`}
-                class="flex items-baseline gap-5 py-3 border-t border-border group hover:pl-2 transition-[padding] duration-[220ms] ease-out"
-              >
-                <FormattedDate date={note.data.date} />
-                <span class="font-sans font-semibold text-fg-1 text-base leading-snug tracking-tight group-hover:text-deep transition-colors duration-[220ms]">
-                  {note.data.title}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <!-- Current focus -->
-      <section class="animate grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div class="space-y-3 border-t border-border pt-6">
-                    <h2 class="font-display font-medium text-2xl text-fg-1 tracking-tight">
-            <span class="text-fg-2">Now:</span> {now[0]?.data.title ?? "Current focus"}
-          </h2>
-          <p class="font-sans text-base text-fg-2 leading-relaxed">
-            {now[0]?.data.description ?? "A current snapshot is coming soon."}
-          </p>
-          <Link href="/now">Read now</Link>
-        </div>
-        <div class="space-y-3 border-t border-border pt-6">
-                    <h2 class="font-display font-medium text-2xl text-fg-1 tracking-tight">
-            <span class="text-fg-2">Reading:</span> {reading[0]?.data.title ?? "Reading log"}
-          </h2>
-          <p class="font-sans text-base text-fg-2 leading-relaxed">
-            {reading[0]?.data.description ?? "Book and paper notes are coming soon."}
-          </p>
-          <Link href="/reading">Open reading log</Link>
-        </div>
-      </section>
-
-      <!-- Work experience -->
-      <section class="animate space-y-6">
-        <div class="flex flex-wrap gap-y-2 items-center justify-between">
-          <h2 class="font-display font-medium text-2xl text-fg-1 tracking-tight">Where I work. <span class="text-fg-2">Experience.</span></h2>
-          <Link href="/work">See all</Link>
-        </div>
-        <ul class="flex flex-col divide-y divide-border">
-          {work.map(entry => (
-            <li class="py-6">
-              <div class="flex flex-wrap gap-x-4 gap-y-1 items-baseline mb-3">
-                <span class="font-mono text-xs text-fg-3">
-                  {dateRange(entry.data.dateStart, entry.data.dateEnd)}
-                </span>
-                <span class="font-sans font-semibold text-fg-1">
-                  {entry.data.company}
-                </span>
-                <span class="font-sans text-sm text-fg-2">
-                  {entry.data.role}
-                </span>
-              </div>
-              <article class="lumen-prose">
-                <entry.Content />
-              </article>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <!-- Recent projects -->
-      <section class="animate space-y-6">
-        <div class="flex flex-wrap gap-y-2 items-center justify-between">
-          <h2 class="font-display font-medium text-2xl text-fg-1 tracking-tight">Recent projects. <span class="text-fg-2">Things I've built.</span></h2>
-          <Link href="/projects">See all</Link>
-        </div>
-        {projects.length ? (
-          <ul class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {projects.map(project => (
-              <li>
-                <ArrowCard entry={project} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p class="font-sans text-base text-fg-2 leading-relaxed border-t border-border pt-5">
-            Public side projects will show up here when they have something real to say.
-          </p>
-        )}
-      </section>
-
+      </div>
     </div>
-  </Container>
+    </div>
+  </section>
+
+  <!-- Projects: the three side projects as picture cards -->
+  <section id="projects" class="sec sec--screen" aria-labelledby="projects-h">
+    <div class="wrap">
+      <div class="sec-head sec-head--split">
+        <h2 id="projects-h" class="t-h2 t-h2--lg">Side projects. <span class="t-muted">Klinkerpad, Pomelo and VN-AMS Badminton, each with a page to click through.</span></h2>
+        <a class="link-arrow link" href="/projects">All projects<Arrow /></a>
+      </div>
+      <div class="projects">
+        {projects.map((project) => <ProjectCard project={project} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Work: the current role large, the earlier ones as a timeline -->
+  <section id="work" class="sec sec--band sec--screen" aria-labelledby="work-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="work-h" class="t-h2 t-h2--lg">Four teams since 2023, from event data to maps.</h2>
+      </div>
+      <div class="grid12">
+        {current && (
+          <div class="now-role">
+            <span class="t-meta">{dateRange(current.data.dateStart, current.data.dateEnd)}</span>
+            <h3 class="now-role__co">{current.data.company}</h3>
+            <p class="t-muted" style="margin:0">{current.data.role}</p>
+            <div class="now-role__line"><current.Content /></div>
+            {current.data.tools && (
+              <ul class="logos" aria-label="Tools I use there">
+                {current.data.tools.map((id) => {
+                  const t = tool(id);
+                  return (
+                    <li>
+                      {t.icon && <img src={t.icon} alt="" width="24" height="24" class:list={[t.ink && "ic-ink", t.dim && "ic-dim"]} loading="lazy" />}
+                      {t.name}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        )}
+        <ol class="timeline" aria-label="Earlier roles">
+          {earlier.map((entry) => (
+            <li>
+              <span class="t-meta">{dateRange(entry.data.dateStart, entry.data.dateEnd)}</span>
+              <div>
+                <h3 class="timeline__co">{entry.data.company}</h3>
+                <p class="timeline__role">{entry.data.role}</p>
+                <entry.Content />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Learning: now, reading, the latest note and essay -->
+  <section id="learning" class="sec sec--screen" aria-labelledby="learning-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="learning-h" class="t-h2 t-h2--lg">I write notes while I learn and essays once an idea settles.</h2>
+      </div>
+      <div class="bento">
+        {now && (
+          <EntryCard href="/now" kind="Now" date={now.data.date} title={`What I'm doing in ${now.data.title}`} text={nowFirstParagraph} more="Read the whole update" variant="feature" class="span-8" />
+        )}
+        {reading && (
+          <EntryCard href={`/reading/${reading.id}`} kind={`Reading · ${reading.data.author ?? "book"}`} title={reading.data.title} text={reading.data.description} more="Open my notes" class="span-4" />
+        )}
+        {note && (
+          <EntryCard href={`/notes/${note.id}`} kind="Note" date={note.data.date} title={note.data.title} text={note.data.description} class="span-4" />
+        )}
+        {essay && (
+          <EntryCard href={`/writing/${essay.id}`} kind="Essay" date={essay.data.date} title={essay.data.title} text={essay.data.description} class="span-4" />
+        )}
+        <EntryCard href="/writing" kind="Writing" title="How the writing grows" more="Go to writing" variant="action" class="span-4">
+          <WritingLoopFigure reading={counts.reading} notes={counts.notes} essays={counts.essays} />
+        </EntryCard>
+      </div>
+    </div>
+  </section>
+
+  <!-- Close: the address set large -->
+  <div id="contact" slot="closing" role="region" aria-labelledby="contact-h">
+      <div class="close__row">
+        <h2 id="contact-h" class="t-h2 t-h2--lg">Want to talk about maps, systems or side projects? <span class="t-muted">Email goes straight to me.</span></h2>
+        <Image class="close__avatar" src={avatar} alt="" width={120} height={120} densities={[1, 2]} />
+      </div>
+      <a class="close__mail" href={`mailto:${SITE.EMAIL}`}>{SITE.EMAIL}</a>
+      <div class="btn-row">
+        <button class="btn btn-secondary" type="button" data-copy={SITE.EMAIL}><span data-copy-label>Copy the address</span></button>
+      </div>
+      <ul class="profiles" aria-label="Profiles">
+        {PROFILES.map((p) => (
+          <li>
+            <a class="profile" href={p.href} target="_blank" rel="noopener noreferrer">
+              <img src={p.icon} alt="" width="28" height="28" class:list={[p.ink && "ic-ink"]} loading="lazy" />
+              <span class="profile__name">{p.name}</span>
+              <span class="profile__handle t-meta">{p.handle}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+  </div>
+
 </PageLayout>
