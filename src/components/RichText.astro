@@ -1,0 +1,88 @@
+---
+/**
+ * Renders a body exported from the CMS (src/lib/body.ts). Lives inside a .prose article; decks break out of it.
+ * Add a block here, in src/lib/body.ts and in cms/src/rich-text.ts + cms/src/site-data.ts.
+ */
+import { Image } from "astro:assets";
+import { Code } from "astro:components";
+import type { CodeLanguage } from "astro";
+import Inlines from "@components/Inlines.astro";
+import Deck from "@components/deck/Deck.astro";
+import Slide from "@components/deck/Slide.astro";
+import PomeloWheelToy from "@components/deck/PomeloWheelToy.astro";
+import PomeloLoopFigure from "@components/deck/PomeloLoopFigure.astro";
+import KlinkerpadPublishToy from "@components/deck/KlinkerpadPublishToy.astro";
+import { type Body, headingIds } from "@lib/body";
+import { media } from "@lib/media";
+
+interface Props {
+  body: Body;
+}
+const { body } = Astro.props;
+const ids = headingIds(body);
+
+/** The toys a slide can show, by the keys in cms/src/rich-text.ts. */
+const TOYS: Record<string, typeof PomeloWheelToy> = {
+  "pomelo-wheel": PomeloWheelToy,
+  "pomelo-loop": PomeloLoopFigure,
+  "klinkerpad-publish": KlinkerpadPublishToy,
+};
+---
+
+{body.map((b) => {
+  switch (b.type) {
+    case "p":
+      return <p><Inlines runs={b.text} /></p>;
+    case "h2":
+      return <h2 id={ids.get(b)}><Inlines runs={b.text} /></h2>;
+    case "h3":
+      return <h3 id={ids.get(b)}><Inlines runs={b.text} /></h3>;
+    case "quote":
+      return <blockquote><p><Inlines runs={b.text} /></p></blockquote>;
+    case "ul":
+      return <ul>{b.items.map((item) => <li><Inlines runs={item} /></li>)}</ul>;
+    case "ol":
+      return <ol>{b.items.map((item) => <li><Inlines runs={item} /></li>)}</ol>;
+    case "hr":
+      return <hr />;
+    case "callout":
+      return <aside class="callout"><p>{b.text}</p></aside>;
+    case "code":
+      return <Code code={b.code} lang={(b.language ?? "plaintext") as CodeLanguage} />;
+    case "image":
+      return b.imageDark ? (
+        <p>
+          <Image src={media(b.image)} alt={b.alt} class="only-light" />
+          <Image src={media(b.imageDark)} alt={b.alt} class="only-dark" />
+        </p>
+      ) : (
+        <p><Image src={media(b.image)} alt={b.alt} /></p>
+      );
+    case "deck":
+      return (
+        <Deck label={b.label}>
+          {b.slides.map((s) => {
+            if (s.layout === "toy") {
+              const Toy = s.toy ? TOYS[s.toy] : undefined;
+              if (!Toy) throw new Error(`Unknown toy "${s.toy}" in deck "${b.label}".`);
+              return <Slide caption={s.caption}><Toy /></Slide>;
+            }
+            return (
+              <Slide
+                caption={s.caption}
+                layout={s.layout}
+                image={media(s.image)}
+                imageDark={media(s.imageDark)}
+                alt={s.alt}
+                frame={s.frame}
+                displayWidth={s.displayWidth}
+                more={s.more?.map((p) => ({ image: media(p.image), imageDark: media(p.imageDark), alt: p.alt }))}
+                phone={media(s.phone)}
+                phoneAlt={s.phoneAlt}
+              />
+            );
+          })}
+        </Deck>
+      );
+  }
+})}

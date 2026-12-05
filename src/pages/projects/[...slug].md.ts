@@ -1,6 +1,7 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { type CollectionEntry, getCollection } from "astro:content";
 import { renderEntryMarkdown } from "@lib/render-entry-markdown";
+import { bodyToMarkdown } from "@lib/body";
 
 // Emit a raw-markdown twin (`/projects/<slug>.md`) for every non-draft project.
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -19,7 +20,7 @@ export const GET: APIRoute = ({ props }) => {
     description: project.data.description,
     date: project.data.date,
     meta,
-    body: project.body,
+    body: bodyToMarkdown(project.data.body),
   });
   return new Response(md, {
     headers: { "Content-Type": "text/markdown; charset=utf-8" },

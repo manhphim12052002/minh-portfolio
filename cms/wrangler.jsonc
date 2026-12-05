@@ -1,0 +1,37 @@
+// The CMS Worker: Payload 3 on OpenNext, content in D1, pictures in R2. Deployed by `npm run deploy` (migrations first).
+// Same Cloudflare account as Klinkerpad. Before the first deploy, create the database and bucket and paste the
+// database_id below (see README.md, "First deploy").
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "minh-portfolio-cms",
+  "compatibility_date": "2025-08-15",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "observability": { "enabled": true },
+  // Off until Cloudflare Access protects the CMS (app "minh-portfolio-cms"; "minh-portfolio-cms-mcp" bypasses /api/mcp
+  // for agents): an empty CMS lets the first visitor create the admin account. See README.md, "First deploy".
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "d1_databases": [
+    {
+      "binding": "D1",
+      // Placeholder until `wrangler d1 create minh-portfolio-cms`. Local development ignores it.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "minh-portfolio-cms",
+      "remote": true
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "R2",
+      "bucket_name": "minh-portfolio-media",
+      "remote": true
+    }
+  ],
+  "vars": {
+    "CMS_URL": "https://minh-portfolio-cms.ngocminhpham66.workers.dev",
+    // Publishing starts the content-sync workflow here. The token is a Worker secret: GITHUB_DISPATCH_TOKEN.
+    "GITHUB_REPO": "manhphim12052002/minh-portfolio"
+  }
+}

@@ -1,0 +1,479 @@
+[
+  {
+    "id": "klinkerpad",
+    "title": "Klinkerpad",
+    "description": "A free Dutch course from A1 to B2, on Cloudflare Workers, with a CMS that agents can draft into but never publish.",
+    "date": "2026-11-30",
+    "demoURL": "https://klinkerpad.ngocminhpham66.workers.dev",
+    "outcome": "Dutch from A1 to B2, with twelve two-minute games. Agents can draft lessons but never publish them.",
+    "tools": [
+      "typescript",
+      "react",
+      "workers",
+      "payload"
+    ],
+    "cover": "klinkerpad-lesson.png",
+    "coverLayout": "window",
+    "heroImage": "klinkerpad-home-widgets.png",
+    "order": 1,
+    "body": [
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "Klinkerpad is a free Dutch course, from A1 to B2. It has courses, lessons, quizzes, flashcards, drills, games, reading, exam practice, and a leaderboard."
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "It covers the feature set of nederlearn.nl under a new name, with its own design and original content."
+          }
+        ]
+      },
+      {
+        "type": "deck",
+        "label": "Klinkerpad in six slides",
+        "slides": [
+          {
+            "caption": "Short exercises carry most of the course: tell the time, pick de or het, put a sentence in order.",
+            "layout": "object",
+            "image": "klinkerpad-home-widgets.png",
+            "alt": "Three Klinkerpad exercise cards: a clock reading kwart over drie, a de-or-het card answering het huis, and a sentence builder putting Morgen ga ik naar de markt in order.",
+            "frame": true
+          },
+          {
+            "caption": "Each unit opens with a grammar note, and the one rule to remember gets its own box.",
+            "layout": "screen",
+            "image": "klinkerpad-lesson.png",
+            "alt": "The A1 lesson Meeting people on a laptop: a grammar note on subject pronouns and the verb zijn, with a highlighted box listing ik ben, jij bent, hij is and wij zijn.",
+            "phone": "klinkerpad-lesson-phone.png",
+            "phoneAlt": "The same lesson on a phone."
+          },
+          {
+            "caption": "Daily ten: the same ten questions for everyone, from easy to hard.",
+            "layout": "screen",
+            "image": "klinkerpad-daily.png",
+            "alt": "The Daily ten page: question one of ten asks how to say I have no pain, with four Dutch answers to choose from."
+          },
+          {
+            "caption": "Twelve games of about two minutes each. Every one trains a single thing.",
+            "layout": "screen",
+            "image": "klinkerpad-games.png",
+            "alt": "The games page: cards for Word match, Memory, Spell the word, Listen and choose, Name the picture, Verb match, Colors and Opposites."
+          },
+          {
+            "caption": "Practice for the inburgering exam, in Dutch, with the reason behind every answer.",
+            "layout": "screen",
+            "image": "klinkerpad-inburgering.png",
+            "alt": "The inburgering exam page with cards for Knowledge of Dutch society, The Dutch job market, Reading, Listening, Writing and a timed mixed exam."
+          },
+          {
+            "caption": "Publish as an editor, then try the same thing as an agent.",
+            "layout": "toy",
+            "toy": "klinkerpad-publish"
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "text": [
+          {
+            "text": "How it's built"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "The site is React with TanStack Start, Router, and Query, in TypeScript. It runs on Cloudflare Workers. Accounts and progress live in D1, and guests keep their progress in the browser until they sign in. Then the two merge."
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "The lessons come from a CMS, Payload 3, deployed as its own Worker. But the site never talks to the CMS while it runs. Published content is exported to JSON, committed, and built into the site."
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "So what happens when someone presses publish?"
+          }
+        ]
+      },
+      {
+        "type": "ol",
+        "items": [
+          [
+            {
+              "text": "The CMS sends a dispatch to GitHub."
+            }
+          ],
+          [
+            {
+              "text": "A workflow exports the published content to JSON."
+            }
+          ],
+          [
+            {
+              "text": "It commits the export."
+            }
+          ],
+          [
+            {
+              "text": "It deploys the site."
+            }
+          ]
+        ]
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "Drafts and version history stay in the CMS. Only published versions ever reach the site."
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "text": [
+          {
+            "text": "Agents as editors"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "The part I care about most is who may change what. People sign in as admin, editor, or agent. An agent connects to the CMS over MCP with its own key. It can find, create, and update drafts. It can never publish or delete."
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "That rule is checked, not just written down. A test runs the roles and the MCP rules against a fresh database on every pull request."
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "text": [
+          {
+            "text": "What it leaves out"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "No Google sign-in, no AI chat or writing coach, no speaking part of the exam, and no ads. The app shows no emoji either. Icons come from Phosphor, plus 15 drawn for Klinkerpad in the same style."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pomelo",
+    "title": "Pomelo",
+    "description": "A menu-bar app for my Mac: hold a key while dragging a file, and a wheel of formats and tools opens under the cursor.",
+    "date": "2026-12-04",
+    "outcome": "Hold a key mid-drag and convert the file where you drop it. 128 tests cover the one state machine.",
+    "tools": [
+      "swift",
+      "ffmpeg"
+    ],
+    "cover": "pomelo-wheel-tools-hover-light-clear.png",
+    "coverDark": "pomelo-wheel-tools-hover-dark-clear.png",
+    "coverLayout": "object",
+    "heroImage": "pomelo-wheel-convert-light-clear.png",
+    "heroImageDark": "pomelo-wheel-convert-dark-clear.png",
+    "order": 2,
+    "body": [
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "I convert files all day. A screenshot to JPG, a HEIC from my phone to PNG, a screen recording to something smaller. Each one meant opening Preview, an online converter, or looking up ffmpeg flags again."
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "So I built Pomelo. It lives in the menu bar and does one thing: you drag a file, hold a key, and drop it on what you want. It only runs on my Mac, so here's a tour instead of a download."
+          }
+        ]
+      },
+      {
+        "type": "deck",
+        "label": "Pomelo in six slides",
+        "slides": [
+          {
+            "caption": "Hold ⇧ while you drag a file, and the formats it can become open around the cursor.",
+            "layout": "object",
+            "image": "pomelo-wheel-convert-light-clear.png",
+            "imageDark": "pomelo-wheel-convert-dark-clear.png",
+            "alt": "Pomelo's convert wheel for holiday-photo.png: petals for JPG, HEIC, WEBP, TIFF, BMP, GIF and PDF around a hub that shows the file name and 2.4 MB.",
+            "displayWidth": 440
+          },
+          {
+            "caption": "Try it here. Drag the photo onto a format, or switch to the tools first.",
+            "layout": "toy",
+            "toy": "pomelo-wheel"
+          },
+          {
+            "caption": "Hold ⌘ instead and you get tools. The petal under the file lights up, and the hub repeats its name.",
+            "layout": "object",
+            "image": "pomelo-wheel-tools-hover-light-clear.png",
+            "imageDark": "pomelo-wheel-tools-hover-dark-clear.png",
+            "alt": "Pomelo's tools wheel with Compress, To size, Resize, Strip info, Info and Read QR. To size is highlighted and its name shows in the hub.",
+            "displayWidth": 440
+          },
+          {
+            "caption": "Every drop gets a small window. It shows the progress, then the new file or the text it found.",
+            "layout": "object",
+            "image": "pomelo-job-running-light.png",
+            "imageDark": "pomelo-job-running-dark.png",
+            "alt": "A job window converting holiday-photo.png to JPG, with a progress bar and a Cancel button.",
+            "more": [
+              {
+                "image": "pomelo-job-saved-light.png",
+                "imageDark": "pomelo-job-saved-dark.png",
+                "alt": "The same job finished: Saved holiday-photo-2026.jpg, with a Show in Finder button."
+              },
+              {
+                "image": "pomelo-job-qr-light.png",
+                "imageDark": "pomelo-job-qr-dark.png",
+                "alt": "A Read QR job showing the link it found, copied to the clipboard."
+              }
+            ]
+          },
+          {
+            "caption": "Tools that need a number ask for it first. Trim already knows how long the clip is.",
+            "layout": "object",
+            "image": "pomelo-options-trim-light.png",
+            "imageDark": "pomelo-options-trim-dark.png",
+            "alt": "The Trim window for clip.mp4: from 0 to 6.0 seconds, the clip's length, with Cancel and Run buttons."
+          },
+          {
+            "caption": "Every 20 ms it reads the mouse, the keys and the drag. A small state machine decides the rest.",
+            "layout": "toy",
+            "toy": "pomelo-loop"
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "text": [
+          {
+            "text": "Why build it"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "I didn't want to upload my files to a website. I also wanted to learn how macOS really does drag and drop, floating panels, and media pipelines. A tool I'd use every day seemed like the best way to learn that."
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "text": [
+          {
+            "text": "How it works"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "How does it know you're dragging a file? It asks, 50 times a second. It reads the mouse button, the modifier keys and the drag pasteboard. That means no event tap, so macOS never asks for Accessibility or Input Monitoring."
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "The rules live in one pure state machine:"
+          }
+        ]
+      },
+      {
+        "type": "ol",
+        "items": [
+          [
+            {
+              "text": "The mouse goes down: armed."
+            }
+          ],
+          [
+            {
+              "text": "A new file drag starts with a wheel's keys held: open."
+            }
+          ],
+          [
+            {
+              "text": "The wheel stays where it opened, and its kind stays fixed until the drop."
+            }
+          ],
+          [
+            {
+              "text": "Esc hides it at once, and the drag carries on as normal."
+            }
+          ]
+        ]
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "Because the state machine has no clock and no AppKit, the tests can feed it samples and check every case. There are 128 tests across the project."
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "The work itself happens on my Mac. Images and PDFs go through macOS's own frameworks, with Vision for QR codes. Video and audio go through ffmpeg. Results land beside the original and never overwrite anything."
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "text": [
+          {
+            "text": "The look"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "Pomelo uses the same design system as this site. A script turns its tokens into Swift, so the colors, type and spacing come from one place. The wheel follows light and dark mode."
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "text": [
+          {
+            "text": "What I'd fix next"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "Drag a Markdown file with ⇧ held and nothing happens. Pomelo has no petals for it, and it doesn't say so. That looked broken the first time I tried it myself. A wheel with only a hub that says \"Pomelo can't convert .md files\" would fix that."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vn-ams-badminton",
+    "title": "VN-AMS Badminton",
+    "description": "A phone-first app that runs one badminton club: monthly seasons, sign-ups, passed slots, and payments that check themselves.",
+    "date": "2026-11-01",
+    "outcome": "Runs one club's monthly seasons, 47-seat sessions, and Bunq payments that check themselves.",
+    "tools": [
+      "nextjs",
+      "supabase",
+      "workers"
+    ],
+    "cover": "vn-ams-badminton-season.jpg",
+    "coverLayout": "phone",
+    "heroImage": "vn-ams-badminton-session.jpg",
+    "order": 3,
+    "body": [
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "My badminton club used to run on a spreadsheet and a group chat. Who's playing Sunday? Who paid? Who's taking the last seat? The app answers all three. It's internal and invite-only, so here are pictures instead of a link."
+          }
+        ]
+      },
+      {
+        "type": "image",
+        "image": "vn-ams-badminton-season.jpg",
+        "alt": "The monthly poll: subscribe to December 2026, four sessions at 5.50 euros each for 22 euros in total, with the dates, times and hall, and a green \"Payment verified\" notice."
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "Each month opens with a poll. One payment covers every session in the season, and the app confirms the Bunq payment on its own. Nobody has to chase anyone in the chat."
+          }
+        ]
+      },
+      {
+        "type": "image",
+        "image": "vn-ams-badminton-session.jpg",
+        "alt": "The upcoming sessions list with one session open: Sunday 6 December, 13:00 to 15:30, 17 of 47 seats left, with \"Pass my slot\" and \"Invite a guest\" buttons."
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "Can't make it? Pass your slot so someone else plays instead of the seat staying empty. Each player can also bring a guest for a free trial."
+          }
+        ]
+      },
+      {
+        "type": "image",
+        "image": "vn-ams-badminton-history.jpg",
+        "alt": "A player's session history: each date with its hall, how the player joined, and whether they were in and paid."
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "Every player can see what they attended and what they paid."
+          }
+        ]
+      },
+      {
+        "type": "image",
+        "image": "vn-ams-badminton-admin.jpg",
+        "alt": "The admin overview: 3 pending approvals, the December 2026 season in its poll, the next session with 30 of 47 confirmed, and no flagged payments."
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "Organizers get one screen for what needs them: new members to approve, the season, the next session, and payments that didn't match."
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "It's built with Next.js, Supabase Postgres, and Cloudflare Workers."
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,94 @@
+[
+  {
+    "id": "first-post",
+    "title": "First post",
+    "description": "What I'm going to share on this site.",
+    "date": "2024-12-30",
+    "body": [
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "This is my first post on this site. I'm excited to share my journey with you."
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "Tomorrow I'll post my recap of 2024 and my goals for 2025. So stay tuned!"
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "text": [
+          {
+            "text": "You can expect to see"
+          }
+        ]
+      },
+      {
+        "type": "ul",
+        "items": [
+          [
+            {
+              "text": "My work experience"
+            }
+          ],
+          [
+            {
+              "text": "My projects"
+            }
+          ],
+          [
+            {
+              "text": "My thoughts on tech"
+            }
+          ],
+          [
+            {
+              "text": "My life updates, stories, yap yap yap..."
+            }
+          ],
+          [
+            {
+              "text": "And more!"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "h2",
+        "text": [
+          {
+            "text": "Stay Connected"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "Follow me on "
+          },
+          {
+            "text": "Threads",
+            "href": "https://www.threads.net/@manhphim"
+          },
+          {
+            "text": " and "
+          },
+          {
+            "text": "X",
+            "href": "https://x.com/MinhPham960831"
+          },
+          {
+            "text": " for the latest updates."
+          }
+        ]
+      }
+    ]
+  }
+]

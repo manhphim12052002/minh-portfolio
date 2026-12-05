@@ -6,11 +6,14 @@
 import type { CollectionEntry } from "astro:content";
 import { Image } from "astro:assets";
 import ToolTags from "@components/ToolTags.astro";
+import { media } from "@lib/media";
 import Arrow from "@components/Arrow.astro";
 
 type Props = { project: CollectionEntry<"projects">; headingLevel?: "h2" | "h3"; eager?: boolean };
 const { project, headingLevel = "h3", eager = false } = Astro.props;
-const { title, description, outcome, tools, cover, coverDark, coverLayout = "object" } = project.data;
+const { title, description, outcome, tools, coverLayout = "object" } = project.data;
+const cover = media(project.data.cover);
+const coverDark = media(project.data.coverDark);
 const Heading = headingLevel;
 const widths = coverLayout === "window" ? [640, 960, 1280] : [400, 640, 800];
 const sizes = "(min-width: 1080px) 360px, (min-width: 768px) 46vw, 92vw";

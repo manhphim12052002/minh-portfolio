@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { renderEntryMarkdown } from "@lib/render-entry-markdown";
+import { bodyToMarkdown } from "@lib/body";
 
 export const GET: APIRoute = async () => {
   const entries = (await getCollection("now"))
@@ -12,7 +13,7 @@ export const GET: APIRoute = async () => {
         title: latest.data.title,
         description: latest.data.description,
         date: latest.data.date,
-        body: latest.body,
+        body: bodyToMarkdown(latest.data.body),
       })
     : "# Now\n\nNo current update yet.\n";
 

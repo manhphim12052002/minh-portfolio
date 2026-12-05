@@ -6,7 +6,8 @@
   motion: the hero enters once (320ms); every link, button and card answers hover; nothing loops,
   nothing reveals on scroll (design system: motion). No dealt moment: the design system rules them out.
 */
-import { getCollection, render } from "astro:content";
+import { getCollection } from "astro:content";
+import ShortText from "@components/ShortText.astro";
 import { Image } from "astro:assets";
 import PageLayout from "@layouts/PageLayout.astro";
 import ProjectCard from "@components/ProjectCard.astro";
@@ -15,6 +16,8 @@ import Arrow from "@components/Arrow.astro";
 import WritingLoopFigure from "@components/WritingLoopFigure.astro";
 import { dateRange } from "@lib/utils";
 import { tool } from "@lib/tools";
+import { media } from "@lib/media";
+import { firstParagraph } from "@lib/body";
 import { SITE, HOME, SOCIALS } from "@consts";
 import avatar from "../assets/avatar.jpg";
 
@@ -34,13 +37,9 @@ const counts = {
   notes: live(await getCollection("notes")).length,
   essays: live(await getCollection("writing")).length,
 };
-const nowFirstParagraph = now?.body?.trim().split(/\n\s*\n/)[0].replace(/\s+/g, " ");
+const nowFirstParagraph = firstParagraph(now?.data.body);
 
-const work = await Promise.all(
-  (await getCollection("work"))
-    .sort((a, b) => b.data.dateStart.valueOf() - a.data.dateStart.valueOf())
-    .map(async (entry) => ({ ...entry, Content: (await render(entry)).Content })),
-);
+const work = (await getCollection("work")).sort((a, b) => b.data.dateStart.valueOf() - a.data.dateStart.valueOf());
 const [current, ...earlier] = work;
 
 // Profiles in the order the design system lists them (decision 2026-12-03), with their real logos.
@@ -90,7 +89,7 @@ const wallAlt: Record<string, string> = {
           {wall.map(({ project, tile }) => (
             <a class:list={["wall__tile", `wall__tile--${tile}`]} href={`/projects/${project.id}`} aria-label={`${project.data.title} project`}>
               <Image
-                src={project.data.heroImage!}
+                src={media(project.data.heroImage!)}
                 alt={wallAlt[project.id] ?? project.data.description}
                 widths={[320, 480, 720]}
                 sizes="(min-width: 1080px) 300px, (min-width: 768px) 40vw, 46vw"
@@ -98,7 +97,7 @@ const wallAlt: Record<string, string> = {
                 class:list={[project.data.heroImageDark && "only-light"]}
               />
               {project.data.heroImageDark && (
-                <Image src={project.data.heroImageDark} alt="" widths={[320, 480, 720]} sizes="(min-width: 1080px) 300px, 46vw" loading="eager" class="only-dark" />
+                <Image src={media(project.data.heroImageDark)} alt="" widths={[320, 480, 720]} sizes="(min-width: 1080px) 300px, 46vw" loading="eager" class="only-dark" />
               )}
             </a>
           ))}
@@ -133,7 +132,7 @@ const wallAlt: Record<string, string> = {
             <span class="t-meta">{dateRange(current.data.dateStart, current.data.dateEnd)}</span>
             <h3 class="now-role__co">{current.data.company}</h3>
             <p class="t-muted" style="margin:0">{current.data.role}</p>
-            <div class="now-role__line"><current.Content /></div>
+            <div class="now-role__line"><ShortText body={current.data.body} /></div>
             {current.data.tools && (
               <ul class="logos" aria-label="Tools I use there">
                 {current.data.tools.map((id) => {
@@ -156,7 +155,7 @@ const wallAlt: Record<string, string> = {
               <div>
                 <h3 class="timeline__co">{entry.data.company}</h3>
                 <p class="timeline__role">{entry.data.role}</p>
-                <entry.Content />
+                <ShortText body={entry.data.body} />
               </div>
             </li>
           ))}

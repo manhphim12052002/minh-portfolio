@@ -1,0 +1,87 @@
+[
+  {
+    "id": "tomtom",
+    "company": "TomTom",
+    "role": "Software Engineer I",
+    "dateStart": "2024-11-15",
+    "dateEnd": "Current",
+    "tools": [
+      "kafka",
+      "kubernetes",
+      "helm",
+      "azure"
+    ],
+    "body": [
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "Building ground-truth observability and map-data pipelines for the TomTom Orbis Map (Kafka, Kubernetes, and Helm on AKS) and driving the architecture RFCs that unblock Guidance map features across teams."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "epartment",
+    "company": "Epartment",
+    "role": "Mobile Project Lead (Contract)",
+    "dateStart": "2024-05-01",
+    "dateEnd": "2024-11-30",
+    "tools": [
+      "vue",
+      "capacitor"
+    ],
+    "body": [
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "Led mobile development for the conneqt.io platform, owning the feature roadmap and shipping the app end-to-end with Vue.js, Pinia, and Capacitor."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "publitas",
+    "company": "Publitas",
+    "role": "Intern Developer",
+    "dateStart": "2024-02-01",
+    "dateEnd": "2024-07-10",
+    "tools": [
+      "stable-diffusion"
+    ],
+    "body": [
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "Delivered an end-to-end PoC to generate product images based on text prompt, utilizing Stable Diffusion for image generation and other deep learning models for other image processing tasks."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "event-connectors",
+    "company": "Event Connectors",
+    "role": "Full Stack Developer",
+    "dateStart": "2023-09-01",
+    "dateEnd": "2024-10-31",
+    "tools": [
+      "react",
+      "spring"
+    ],
+    "body": [
+      {
+        "type": "p",
+        "text": [
+          {
+            "text": "Built conversion and duplicate-tracking tools for The Feed Factory, a React and Spring Boot platform ingesting data feeds for the events and tourism industry, cutting manual data entry by 80%."
+          }
+        ]
+      }
+    ]
+  }
+]

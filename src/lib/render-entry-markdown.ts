@@ -12,28 +12,12 @@ export interface MarkdownTwinOptions {
   date?: Date;
   /** Extra metadata lines rendered above the body, e.g. "Demo: https://…". */
   meta?: string[];
-  /** Raw markdown/MDX source (Astro collection entry `body`). */
+  /** The body as Markdown (bodyToMarkdown from src/lib/body.ts). */
   body?: string;
 }
 
 function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
-}
-
-/**
- * Turn MDX-only syntax into plain Markdown for the twin: drop `import` lines, turn a Deck into
- * its label plus one bullet per slide caption, and drop any other component tags.
- */
-export function mdxToMarkdown(body: string): string {
-  return body
-    .replace(/^import\s.+$/gm, "")
-    .replace(/<Deck\b[^>]*?label="([^"]*)"[^>]*>/g, "**$1**\n")
-    .replace(/<\/Deck>/g, "")
-    .replace(/<Slide\b[^>]*?caption="([^"]*)"[^>]*?\/>/g, "- $1")
-    .replace(/<Slide\b[^>]*?caption="([^"]*)"[^>]*?>[\s\S]*?<\/Slide>/g, "- $1")
-    .replace(/^\s*<[A-Z][\w.]*\b[^>]*\/>\s*$/gm, "")
-    .replace(/^[ \t]+- /gm, "- ")
-    .replace(/\n{3,}/g, "\n\n");
 }
 
 export function renderEntryMarkdown(opts: MarkdownTwinOptions): string {
@@ -54,7 +38,7 @@ export function renderEntryMarkdown(opts: MarkdownTwinOptions): string {
     blocks.push(metaLines.join("\n"));
   }
 
-  const body = mdxToMarkdown(opts.body ?? "").trim();
+  const body = (opts.body ?? "").trim();
   if (body) {
     blocks.push(body);
   }

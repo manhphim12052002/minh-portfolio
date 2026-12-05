@@ -9,9 +9,12 @@
     "preview": "astro preview",
     "preview:network": "astro preview --host",
     "astro": "astro",
-    "test": "node scripts/verify-content-strategy.mjs",
+    "test": "node scripts/verify-content-strategy.mjs && node scripts/check-content.mjs",
     "lint": "eslint src",
-    "lint:fix": "eslint src --fix"
+    "lint:fix": "eslint src --fix",
+    "content:check": "node scripts/check-content.mjs",
+    "content:pull": "npm --prefix cms run export && node scripts/check-content.mjs",
+    "content:pull:live": "npm --prefix cms run export:live && node scripts/check-content.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^5.0.4",

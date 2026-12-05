@@ -1,16 +1,13 @@
 ---
-import { getCollection, render } from "astro:content";
+import { getCollection } from "astro:content";
+import ShortText from "@components/ShortText.astro";
 import PageLayout from "@layouts/PageLayout.astro";
 import PageIntro from "@components/PageIntro.astro";
 import ToolTags from "@components/ToolTags.astro";
 import { dateRange } from "@lib/utils";
 import { WORK } from "@consts";
 
-const work = await Promise.all(
-  (await getCollection("work"))
-    .sort((a, b) => b.data.dateStart.valueOf() - a.data.dateStart.valueOf())
-    .map(async (item) => ({ ...item, Content: (await render(item)).Content })),
-);
+const work = (await getCollection("work")).sort((a, b) => b.data.dateStart.valueOf() - a.data.dateStart.valueOf());
 const [current, ...earlier] = work;
 ---
 
@@ -23,7 +20,7 @@ const [current, ...earlier] = work;
           <span class="t-meta">{dateRange(current.data.dateStart, current.data.dateEnd)}</span>
           <h2 class="now-role__co">{current.data.company}</h2>
           <p class="t-muted" style="margin:0">{current.data.role}</p>
-          <div class="now-role__line"><current.Content /></div>
+          <div class="now-role__line"><ShortText body={current.data.body} /></div>
           <ToolTags tools={current.data.tools} label="Tools I use there" />
         </div>
       )}
@@ -35,7 +32,7 @@ const [current, ...earlier] = work;
               <div>
                 <h2 class="timeline__co">{entry.data.company}</h2>
                 <p class="timeline__role">{entry.data.role}</p>
-                <entry.Content />
+                <ShortText body={entry.data.body} />
               </div>
               <ToolTags tools={entry.data.tools} label="Tools" />
             </div>

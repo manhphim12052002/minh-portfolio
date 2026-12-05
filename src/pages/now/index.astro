@@ -1,5 +1,6 @@
 ---
-import { getCollection, render } from "astro:content";
+import { getCollection } from "astro:content";
+import RichText from "@components/RichText.astro";
 import { Image } from "astro:assets";
 import PageLayout from "@layouts/PageLayout.astro";
 import { NOW } from "@consts";
@@ -10,7 +11,6 @@ const entries = (await getCollection("now"))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
 const latest = entries[0];
-const { Content } = latest ? await render(latest) : { Content: undefined };
 const when = latest?.data.date.toLocaleDateString("en-us", { month: "long", day: "numeric", year: "numeric" });
 ---
 
@@ -27,7 +27,7 @@ const when = latest?.data.date.toLocaleDateString("en-us", { month: "long", day:
   </section>
   <div class="wrap wrap--prose" style="padding-bottom:var(--space-16)">
     <article class="prose prose-lumen dark:prose-invert max-w-none">
-      {Content ? <Content /> : <p>No current update yet.</p>}
+      {latest ? <RichText body={latest.data.body} /> : <p>No current update yet.</p>}
     </article>
   </div>
 </PageLayout>

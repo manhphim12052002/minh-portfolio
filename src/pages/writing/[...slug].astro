@@ -1,5 +1,7 @@
 ---
-import { type CollectionEntry, getCollection, render } from "astro:content";
+import { type CollectionEntry, getCollection } from "astro:content";
+import RichText from "@components/RichText.astro";
+import { bodyText } from "@lib/body";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import FormattedDate from "@components/FormattedDate.astro";
@@ -19,7 +21,6 @@ export async function getStaticPaths() {
 type Props = CollectionEntry<"writing">;
 
 const post = Astro.props;
-const { Content } = await render(post);
 ---
 
 <PageLayout title={post.data.title} description={post.data.description}>
@@ -30,7 +31,7 @@ const { Content } = await render(post);
 
     <div class="my-10 space-y-3 ">
       <Eyebrow>
-        <FormattedDate date={post.data.date} /> · {readingTime(post.body)} · Essay
+        <FormattedDate date={post.data.date} /> · {readingTime(bodyText(post.data.body))} · Essay
       </Eyebrow>
       <h1 class="font-display font-medium text-4xl md:text-[44px] leading-[1.05] tracking-[-0.04em] text-fg-1 text-balance">
         {post.data.title}
@@ -41,7 +42,7 @@ const { Content } = await render(post);
     </div>
 
     <article class="prose prose-lumen dark:prose-invert max-w-none">
-      <Content />
+      <RichText body={post.data.body} />
     </article>
 
     <div class="mt-14 pt-8 border-t border-border flex items-center gap-3.5 ">

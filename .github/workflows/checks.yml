@@ -1,0 +1,60 @@
+# Checks for every pull request, and before every CMS deploy (deploy-cms.yml calls this workflow).
+# The site itself deploys through Cloudflare Pages' Git integration on every push to main.
+name: checks
+
+on:
+  pull_request:
+  workflow_call:
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm lint
+      - run: pnpm build
+
+  cms:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cms
+    env:
+      PAYLOAD_SECRET: ci-only-not-a-real-key-0123456789abcdef
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: cms/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run test:rich-text
+      # A local D1 and R2 (Wrangler's platform proxy), filled from the committed content.
+      - run: npm run migrate
+      - run: npm run seed
+      - name: Export reproduces the committed content
+        run: npm run export && git diff --exit-code -- ../src/content/data ../src/content/media
+      - name: Roles, validation and MCP rules
+        run: |
+          npm run dev > /tmp/cms.log 2>&1 &
+          for i in $(seq 1 90); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3002/api/users/me || true)
+            case "$code" in 200|401|403) break ;; esac
+            sleep 2
+          done
+          npm run test:access
+      - if: failure()
+        run: tail -100 /tmp/cms.log || true

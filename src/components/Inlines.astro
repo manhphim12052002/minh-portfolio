@@ -1,0 +1,28 @@
+---
+/** One block's runs of text: bold, italic, code and links, as the CMS exported them. */
+import { type Inline, linkGroups, smartQuotes } from "@lib/body";
+
+interface Props {
+  runs: Inline[];
+}
+const { runs } = Astro.props;
+// Curly quotes outside code, with each run knowing the character before it.
+let before = "";
+const typed = runs.map((r) => {
+  const text = r.code ? r.text : smartQuotes(r.text, before);
+  before = text.slice(-1) || before;
+  return { ...r, text };
+});
+---
+
+{linkGroups(typed).map(({ href, runs }) => {
+  const inner = runs.map((r) => {
+    const parts = r.text.split("\n");
+    let node = parts.map((part, n) => (n ? [<br />, part] : part));
+    if (r.code) node = [<code>{node}</code>];
+    if (r.italic) node = [<em>{node}</em>];
+    if (r.bold) node = [<strong>{node}</strong>];
+    return node;
+  });
+  return href ? <a href={href}>{inner}</a> : inner;
+})}

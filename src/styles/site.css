@@ -635,3 +635,7 @@ html.dark .only-light { display: none !important; }
   .site-foot__links a { display: flex; width: 100%; padding: 0; }
 }
 html.dark .ic-dim { filter: brightness(0) invert(0.88); }
+
+/* A callout block from the CMS: a short aside inside an article */
+.prose .callout { margin: var(--space-6) 0; padding: var(--space-4) var(--space-5); background: var(--ds-surface); border: 1px solid var(--ds-border); border-radius: var(--radius-md); }
+.prose .callout p { margin: 0; }

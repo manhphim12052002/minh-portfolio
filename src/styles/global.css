@@ -11,6 +11,7 @@
 @source not "../../plans";
 @source not "../../docs";
 @source not "../../writing-samples";
+@source not "../../cms";
 
 /* Preserve existing `html.dark` toggle (Astro Nano theme switch) */
 @custom-variant dark (&:where(.dark, .dark *));

@@ -1,0 +1,31 @@
+---
+/**
+ * A short body with text only (paragraphs, lists, headings), for blurbs such as work entries on the home and work
+ * pages. Unlike RichText it pulls in no deck or code styles. Pictures, decks and code in such a body are skipped.
+ */
+import Inlines from "@components/Inlines.astro";
+import type { Body } from "@lib/body";
+
+interface Props {
+  body: Body;
+}
+const { body } = Astro.props;
+---
+
+{body.map((b) => {
+  switch (b.type) {
+    case "p":
+      return <p><Inlines runs={b.text} /></p>;
+    case "h2":
+    case "h3":
+      return <p><strong><Inlines runs={b.text} /></strong></p>;
+    case "quote":
+      return <blockquote><p><Inlines runs={b.text} /></p></blockquote>;
+    case "ul":
+      return <ul>{b.items.map((item) => <li><Inlines runs={item} /></li>)}</ul>;
+    case "ol":
+      return <ol>{b.items.map((item) => <li><Inlines runs={item} /></li>)}</ol>;
+    default:
+      return null;
+  }
+})}

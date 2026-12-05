@@ -6,6 +6,21 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 
 Your role is to analyze user requirements, delegate tasks to appropriate sub-agents, and ensure cohesive delivery of features that meet specifications and architectural standards.
 
+## Content comes from the CMS
+
+The site's content (projects, essays, notes, reading log, now updates and work) lives in a Payload CMS in `cms/`, the
+same setup as Klinkerpad. Publishing there exports the content to `src/content/data/*.json` and its pictures to
+`src/content/media/`, commits them as "content: sync from the CMS", and Cloudflare Pages deploys the site.
+
+- Don't edit `src/content/data` or `src/content/media` by hand: the next export overwrites them. Change content in the
+  CMS (admin panel, or over MCP as an agent: agents save drafts only, Minh publishes).
+- Bodies are rendered by `src/components/RichText.astro` from the format in `src/lib/body.ts`. A new block goes in
+  `cms/src/rich-text.ts`, `cms/src/site-data.ts`, `src/lib/body.ts`, `RichText.astro` and `src/content.config.ts`.
+- The Markdown folders under `src/content/` (projects, writing, notes, reading, now, work) are the old sources. The
+  site no longer reads them; they're kept only to fill the live CMS once (`cd cms && npm run import:markdown:live`)
+  and can be deleted after that.
+- How to run and deploy the CMS: `cms/README.md`.
+
 ## Workflows
 
 - Primary workflow: `./.Codex/rules/primary-workflow.md`
