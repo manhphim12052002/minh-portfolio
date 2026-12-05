@@ -1,0 +1,517 @@
+---
+/**
+ * A working copy of Pomelo's wheel, for the Pomelo deck. Drag the file chip and the wheel opens;
+ * drop on a petal to see what Pomelo would make. Same geometry as the app (hub 46, rim 128,
+ * 0.05 rad gap, first petal at 12 o'clock, clockwise) and the same token roles: ring on
+ * surface-raised, petals on surface, the hovered petal in action with on-action text.
+ *
+ * Keyboard: focus the file, press Enter to open the wheel, arrows to pick a petal, Enter to drop,
+ * Esc to cancel. Holding Shift or Cmd while dragging picks the wheel, like the app.
+ * Without JavaScript only the fallback line shows (the other slides carry the pictures).
+ */
+---
+
+<div class="toy" data-pomelo-toy data-deck-keys>
+  <p class="toy-fallback" data-fallback>This slide is interactive and needs JavaScript. The next slides show the same wheel.</p>
+
+  <div class="toy-side" data-js-only hidden>
+    <div class="toy-modes" role="group" aria-label="Which wheel">
+      <button type="button" class="toy-mode" data-mode="convert" aria-pressed="true"><kbd>⇧</kbd> Convert</button>
+      <button type="button" class="toy-mode" data-mode="tools" aria-pressed="false"><kbd>⌘</kbd> Tools</button>
+    </div>
+
+    <div class="toy-dock">
+      <button type="button" class="toy-chip" data-chip aria-describedby="toy-help">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v4h4" /><circle cx="10" cy="12" r="1.6" /><path d="m6 19 5-5 3 3 2-2 2 2" /></svg>
+        <span><span class="toy-chip-name">holiday-photo.png</span><span class="toy-chip-size">2.4 MB</span></span>
+      </button>
+    </div>
+    <p id="toy-help" class="toy-help">Drag the file onto a petal. Or focus it, press Enter, pick with the arrow keys and press Enter again.</p>
+
+    <div class="toy-job" data-job hidden>
+      <p class="toy-job-title"><span class="mono">holiday-photo.png</span> <span class="muted">→</span> <span data-job-target></span></p>
+      <p class="toy-job-status" data-job-status></p>
+    </div>
+    <p class="sr-only" aria-live="polite" data-live></p>
+  </div>
+
+  <div class="toy-wheel-area" data-js-only hidden>
+    <svg class="toy-wheel" data-wheel viewBox="0 0 420 420" role="img" aria-label="Pomelo wheel">
+      <circle class="toy-placeholder" cx="210" cy="210" r="201" data-placeholder />
+      <text class="toy-placeholder-text" x="210" y="214" text-anchor="middle" data-placeholder>The wheel opens here</text>
+      <g data-wheel-group style="display: none">
+        <circle class="toy-ring" cx="210" cy="210" r="201" />
+        <g data-petals></g>
+        <circle class="toy-hub" cx="210" cy="210" r="63" />
+        <text class="toy-hub-title" x="210" y="204" text-anchor="middle" data-hub-title>holiday-photo.png</text>
+        <text class="toy-hub-sub" x="210" y="228" text-anchor="middle" data-hub-sub>2.4 MB</text>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<style>
+  .toy {
+    display: grid;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    align-items: center;
+    height: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .toy {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      padding: var(--space-8) var(--space-12);
+    }
+  }
+
+  .toy-fallback {
+    color: var(--fg-2);
+  }
+
+  .toy-side {
+    display: grid;
+    gap: var(--space-4);
+    align-content: center;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .toy-modes {
+    display: inline-flex;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background: var(--bg-raised);
+    justify-self: start;
+  }
+
+  .toy-mode {
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-full);
+    border: 0;
+    background: transparent;
+    color: var(--fg-2);
+    font: 500 0.9375rem/1 var(--font-sans);
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  }
+
+  .toy-mode[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  .toy-mode kbd {
+    font-family: var(--font-sans);
+    margin-right: var(--space-1);
+  }
+
+  .toy-dock {
+    min-height: 64px;
+    position: relative;
+  }
+
+  .toy-chip {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 56px;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--bg-raised);
+    color: var(--fg-1);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    transition: translate var(--duration-base) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .toy-chip:hover {
+    border-color: var(--fg-2);
+  }
+
+  .toy-chip:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .toy-chip[data-dragging] {
+    cursor: grabbing;
+    transition: none;
+    box-shadow: 0 1px 2px rgb(28 26 23 / 0.06), 0 6px 16px rgb(28 26 23 / 0.06);
+  }
+
+  .toy-chip svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  .toy-chip > span {
+    display: grid;
+    text-align: left;
+  }
+
+  .toy-chip-name {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+
+  .toy-chip-size,
+  .toy-help,
+  .muted {
+    color: var(--fg-2);
+  }
+
+  .toy-chip-size {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+
+  .toy-help {
+    font-size: 0.9375rem;
+    max-width: 36ch;
+  }
+
+  .toy-job {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-raised);
+    max-width: 340px;
+  }
+
+  .toy-job-title {
+    font: 500 0.9375rem/1.3 var(--font-display);
+    letter-spacing: -0.02em;
+    color: var(--fg-1);
+  }
+
+  .toy-job-status {
+    font-size: 0.875rem;
+    color: var(--fg-2);
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .toy-wheel-area {
+    display: grid;
+    place-items: center;
+  }
+
+  .toy-wheel {
+    width: min(100%, 420px);
+    height: auto;
+    overflow: visible;
+  }
+
+  .toy-placeholder {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 8;
+  }
+
+  .toy-placeholder-text {
+    fill: var(--fg-2);
+    font: 400 15px var(--font-sans);
+  }
+
+  .toy-ring {
+    fill: var(--bg-raised);
+    stroke: var(--border);
+    stroke-width: 1;
+    filter: drop-shadow(0 1px 2px rgb(28 26 23 / 0.06)) drop-shadow(0 6px 16px rgb(28 26 23 / 0.06));
+  }
+
+  .toy-hub {
+    fill: var(--bg);
+  }
+
+  .toy-hub-title,
+  .toy-hub-sub {
+    font: 400 14px var(--font-mono);
+    fill: var(--fg-1);
+  }
+
+  .toy-hub-sub {
+    fill: var(--fg-2);
+  }
+
+  .toy-hub-title[data-hovering] {
+    font: 500 16px var(--font-display);
+    fill: var(--accent);
+  }
+
+  .toy-wheel :global(.petal path) {
+    fill: var(--bg-sunken);
+    transition: fill var(--duration-fast) var(--ease-out);
+  }
+
+  .toy-wheel :global(.petal text) {
+    fill: var(--fg-1);
+    font: 500 15px var(--font-sans);
+    pointer-events: none;
+  }
+
+  .toy-wheel :global(.petal[data-hover] path) {
+    fill: var(--accent);
+  }
+
+  .toy-wheel :global(.petal[data-hover] text) {
+    fill: var(--accent-fg);
+  }
+
+  .toy-wheel [data-wheel-group] {
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toy-chip,
+    .toy-mode,
+    .toy-wheel [data-wheel-group],
+    .toy-wheel :global(.petal path) {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  type Mode = "convert" | "tools";
+
+  // What a PNG offers, in the app's order (WheelCatalog: image family, its own format left out).
+  const OPTIONS: Record<Mode, string[]> = {
+    convert: ["JPG", "HEIC", "WEBP", "TIFF", "BMP", "GIF", "PDF"],
+    tools: ["Compress", "To size", "Resize", "Strip info", "Info", "Read QR"],
+  };
+
+  // What the app does with each petal (OutputWriter names: "photo (compressed)" and so on).
+  function result(option: string): string {
+    const base = "holiday-photo";
+    switch (option) {
+      case "Compress": return `Saved ${base} (compressed).png`;
+      case "To size": return "Asks for a target size first, then saves the compressed copy";
+      case "Resize": return "Asks for a percentage or a longest side first, then saves the resized copy";
+      case "Strip info": return `Saved ${base} (no metadata).png`;
+      case "Info": return "Shows the photo's metadata and copies it to the clipboard";
+      case "Read QR": return "Reads any QR code in the photo and copies its text";
+      default: return `Saved ${base}.${option.toLowerCase()}`;
+    }
+  }
+
+  // Wheel geometry in viewBox units: the app's 46 / 128 / 6pt ring, scaled by 1.5.
+  const C = 210, HUB = 69, RIM = 192, GAP = 0.05;
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  function point(r: number, a: number) {
+    return [C + r * Math.sin(a), C - r * Math.cos(a)];
+  }
+
+  function petalPath(i: number, n: number) {
+    const slice = (2 * Math.PI) / n;
+    const a0 = i * slice - (slice - GAP) / 2, a1 = i * slice + (slice - GAP) / 2;
+    const large = a1 - a0 > Math.PI ? 1 : 0;
+    const [x0, y0] = point(RIM, a0), [x1, y1] = point(RIM, a1);
+    const [x2, y2] = point(HUB, a1), [x3, y3] = point(HUB, a0);
+    return `M${x0} ${y0}A${RIM} ${RIM} 0 ${large} 1 ${x1} ${y1}L${x2} ${y2}A${HUB} ${HUB} 0 ${large} 0 ${x3} ${y3}Z`;
+  }
+
+  /** The app's hit test: hub and the gaps between petals accept nothing. */
+  function hitTest(x: number, y: number, n: number): number | "hub" | null {
+    const dx = x - C, dy = y - C, d = Math.hypot(dx, dy);
+    if (d < HUB) return "hub";
+    if (d > RIM || n === 0) return null;
+    let a = Math.atan2(dx, -dy);
+    if (a < 0) a += 2 * Math.PI;
+    const slice = (2 * Math.PI) / n;
+    const i = Math.floor((a + slice / 2) / slice) % n;
+    let off = a - i * slice;
+    if (off > Math.PI) off -= 2 * Math.PI;
+    return Math.abs(off) <= (slice - GAP) / 2 ? i : null;
+  }
+
+  function setUp(root: HTMLElement) {
+    root.querySelectorAll<HTMLElement>("[data-js-only]").forEach((el) => (el.hidden = false));
+    root.querySelector<HTMLElement>("[data-fallback]")!.hidden = true;
+
+    const chip = root.querySelector<HTMLButtonElement>("[data-chip]")!;
+    const svg = root.querySelector<SVGSVGElement>("[data-wheel]")!;
+    const group = root.querySelector<SVGGElement>("[data-wheel-group]")!;
+    const petals = root.querySelector<SVGGElement>("[data-petals]")!;
+    const placeholders = root.querySelectorAll<SVGElement>("[data-placeholder]");
+    const hubTitle = root.querySelector<SVGTextElement>("[data-hub-title]")!;
+    const hubSub = root.querySelector<SVGTextElement>("[data-hub-sub]")!;
+    const job = root.querySelector<HTMLElement>("[data-job]")!;
+    const jobTarget = root.querySelector<HTMLElement>("[data-job-target]")!;
+    const jobStatus = root.querySelector<HTMLElement>("[data-job-status]")!;
+    const live = root.querySelector<HTMLElement>("[data-live]")!;
+    const modeButtons = root.querySelectorAll<HTMLButtonElement>("[data-mode]");
+
+    let mode: Mode = "convert";
+    let open: Mode | null = null;
+    let hovered: number | null = null;
+    let drag: { id: number; x: number; y: number; moved: boolean } | null = null;
+
+    const setMode = (m: Mode) => {
+      if (open) return; // The kind is latched once the wheel is open, like the app.
+      mode = m;
+      modeButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+    };
+    modeButtons.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode as Mode)));
+
+    const options = () => (open ? OPTIONS[open] : []);
+
+    const setHover = (i: number | null) => {
+      hovered = i;
+      petals.querySelectorAll("g").forEach((g, k) => g.toggleAttribute("data-hover", k === i));
+      if (i === null) {
+        hubTitle.removeAttribute("data-hovering");
+        hubTitle.textContent = "holiday-photo.png";
+        hubSub.textContent = "2.4 MB";
+      } else {
+        hubTitle.setAttribute("data-hovering", "");
+        hubTitle.textContent = options()[i];
+        hubSub.textContent = "";
+      }
+    };
+
+    const openWheel = () => {
+      open = mode;
+      petals.replaceChildren();
+      const list = OPTIONS[open];
+      list.forEach((title, i) => {
+        const g = document.createElementNS(SVG_NS, "g");
+        g.setAttribute("class", "petal");
+        const path = document.createElementNS(SVG_NS, "path");
+        path.setAttribute("d", petalPath(i, list.length));
+        const text = document.createElementNS(SVG_NS, "text");
+        const [x, y] = point((HUB + RIM) / 2, (i * 2 * Math.PI) / list.length);
+        text.setAttribute("x", String(x));
+        text.setAttribute("y", String(y + 5));
+        text.setAttribute("text-anchor", "middle");
+        text.textContent = title;
+        g.append(path, text);
+        petals.append(g);
+      });
+      placeholders.forEach((p) => p.setAttribute("visibility", "hidden"));
+      group.style.display = "";
+      setHover(null);
+      job.hidden = true;
+      live.textContent = `${open === "convert" ? "Convert" : "Tools"} wheel open: ${list.join(", ")}.`;
+    };
+
+    const closeWheel = () => {
+      open = null;
+      group.style.display = "none";
+      placeholders.forEach((p) => p.removeAttribute("visibility"));
+      chip.style.translate = "";
+      chip.removeAttribute("data-dragging");
+    };
+
+    const drop = () => {
+      const list = options();
+      if (hovered !== null) {
+        const option = list[hovered];
+        jobTarget.textContent = option;
+        jobStatus.textContent = result(option);
+        job.hidden = false;
+        live.textContent = `Dropped on ${option}. ${result(option)}.`;
+      } else {
+        live.textContent = "Dropped off the petals. Nothing happens, which is the point of the hub.";
+      }
+      closeWheel();
+    };
+
+    const svgPoint = (clientX: number, clientY: number) => {
+      const box = svg.getBoundingClientRect();
+      return [((clientX - box.left) / box.width) * 420, ((clientY - box.top) / box.height) * 420];
+    };
+
+    // ---- pointer ----
+    chip.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      chip.setPointerCapture(e.pointerId);
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+    });
+
+    chip.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        if (e.shiftKey) setMode("convert");
+        else if (e.metaKey || e.ctrlKey) setMode("tools");
+        chip.setAttribute("data-dragging", "");
+        openWheel();
+      }
+      chip.style.translate = `${dx}px ${dy}px`;
+      const [x, y] = svgPoint(e.clientX, e.clientY);
+      const hit = hitTest(x, y, options().length);
+      setHover(typeof hit === "number" ? hit : null);
+    });
+
+    const endDrag = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const moved = drag.moved;
+      drag = null;
+      if (moved) drop();
+    };
+    chip.addEventListener("pointerup", endDrag);
+    chip.addEventListener("pointercancel", (e) => { if (drag?.id === e.pointerId) { drag = null; closeWheel(); } });
+    // A click without a drag is the keyboard path's Enter; ignore it for pointers.
+    chip.addEventListener("click", (e) => { if (e.detail > 0) e.preventDefault(); });
+
+    // ---- keyboard ----
+    chip.addEventListener("keydown", (e) => {
+      if (!open && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        openWheel();
+        setHover(0);
+        return;
+      }
+      if (!open) return;
+      const n = options().length;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") { setHover(((hovered ?? -1) + 1) % n); e.preventDefault(); }
+      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { setHover(((hovered ?? 0) - 1 + n) % n); e.preventDefault(); }
+      else if (e.key === "Enter" || e.key === " ") { drop(); e.preventDefault(); }
+      else if (e.key === "Escape") { closeWheel(); live.textContent = "Wheel closed."; e.preventDefault(); }
+    });
+    chip.addEventListener("blur", () => { if (open && !drag) closeWheel(); });
+
+    // Esc while dragging hides the wheel at once, as in the app.
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && drag?.moved) { drag = null; closeWheel(); }
+    });
+
+    // Leaving the slide resets the toy.
+    root.closest("figure")?.addEventListener("deck:hide", () => { drag = null; closeWheel(); job.hidden = true; });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-pomelo-toy]").forEach(setUp);
+</script>

@@ -1,0 +1,195 @@
+---
+/**
+ * How Pomelo decides when to show the wheel. Facts from rea-tangerine: DragSampler polls every
+ * 20 ms (TickSample), WheelStateMachine is pure (idle → armed → open, Esc → suppressed), and its
+ * effects show or hide the panel. Figure rules: tokens only, cobalt on the part the caption is
+ * about (the state machine), strokes 1.5, radius-md, labels 14px or larger, code names in mono.
+ */
+---
+
+<div class="loop">
+  <ol class="loop-list">
+    <li><strong>Every 20 ms</strong> Pomelo reads the mouse button, the cursor, the modifier keys, Esc and the drag pasteboard (<code>TickSample</code>).</li>
+    <li><strong><code>WheelStateMachine</code></strong> decides. It's pure and unit tested: idle, then armed when the mouse goes down, then open when a new file drag starts with a wheel's keys held.</li>
+    <li><strong>The wheel panel</strong> shows at the cursor, or fades out after the drop.</li>
+    <li>No event tap: plain state queries, so macOS shows no permission prompt.</li>
+  </ol>
+  <svg viewBox="0 0 1000 520" role="img" aria-labelledby="loop-title loop-desc">
+    <title id="loop-title">Pomelo's wheel loop</title>
+    <desc id="loop-desc">
+      Every 20 milliseconds Pomelo reads the mouse button, the cursor, the modifier keys, Esc and the drag
+      pasteboard into a TickSample. A pure state machine, WheelStateMachine, moves from idle to armed when the
+      mouse goes down and to open when a new file drag starts with the right keys held. Its effects show the
+      wheel panel at the cursor or fade it out. Plain state queries mean macOS asks for no permissions.
+    </desc>
+    <defs>
+      <marker id="loop-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M1 1 9 5 1 9" class="arrow-head" />
+      </marker>
+    </defs>
+
+    <!-- Input -->
+    <rect class="box" x="20" y="120" width="250" height="250" rx="12" />
+    <text class="title" x="44" y="160">Every 20 ms</text>
+    <text class="code muted" x="44" y="190">TickSample</text>
+    <text class="label" x="44" y="236">mouse button, cursor</text>
+    <text class="label" x="44" y="268">modifier keys, Esc</text>
+    <text class="label" x="44" y="300">drag pasteboard</text>
+    <text class="label muted" x="44" y="340">files being dragged</text>
+
+    <path class="line" d="M276 245 H352" marker-end="url(#loop-arrow)" />
+
+    <!-- State machine: the part that matters -->
+    <rect class="box box--action" x="360" y="70" width="380" height="350" rx="12" />
+    <text class="title action" x="384" y="110">WheelStateMachine</text>
+    <text class="label muted" x="384" y="138">pure: same input, same output</text>
+
+    <rect class="state" x="384" y="180" width="96" height="44" rx="12" />
+    <text class="label" x="432" y="208" text-anchor="middle">idle</text>
+    <rect class="state" x="502" y="180" width="96" height="44" rx="12" />
+    <text class="label" x="550" y="208" text-anchor="middle">armed</text>
+    <rect class="state state--action" x="620" y="180" width="96" height="44" rx="12" />
+    <text class="label on-action" x="668" y="208" text-anchor="middle">open</text>
+    <path class="line" d="M480 202 H496" marker-end="url(#loop-arrow)" />
+    <path class="line" d="M598 202 H614" marker-end="url(#loop-arrow)" />
+
+    <text class="small" x="384" y="270">armed: the mouse went down</text>
+    <text class="small" x="384" y="298">open: a new file drag with a wheel's keys held</text>
+    <text class="small" x="384" y="326">the kind is latched until the drop</text>
+    <text class="small" x="384" y="354">Esc: suppressed until the mouse comes up</text>
+    <text class="small muted" x="384" y="394">Covered by unit tests in PomeloCore</text>
+
+    <path class="line" d="M746 245 H822" marker-end="url(#loop-arrow)" />
+
+    <!-- Output -->
+    <rect class="box" x="830" y="150" width="150" height="190" rx="12" />
+    <text class="title" x="852" y="190">Wheel panel</text>
+    <text class="label" x="852" y="236">show at</text>
+    <text class="label" x="852" y="260">the cursor</text>
+    <text class="label" x="852" y="300">or fade out</text>
+
+    <text class="label muted" x="20" y="470">No event tap: plain state queries, so macOS shows no Accessibility or Input Monitoring prompt.</text>
+  </svg>
+</div>
+
+<style>
+  .loop {
+    display: grid;
+    place-items: center;
+    padding: var(--space-6);
+    height: 100%;
+  }
+
+  .loop-list {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding-left: var(--space-6);
+    color: var(--fg-1);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .loop-list code {
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+  }
+
+  .loop-list strong {
+    font-weight: 500;
+  }
+
+  /* Below breakpoint-lg the SVG's labels would shrink under 14px: show the list instead. */
+  svg {
+    display: none;
+  }
+
+  @media (min-width: 1080px) {
+    .loop-list {
+      display: none;
+    }
+
+    svg {
+      display: block;
+    }
+  }
+
+  svg {
+    width: 100%;
+    max-height: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .box {
+    fill: var(--bg-raised);
+    stroke: var(--fg-2);
+    stroke-width: 1.5;
+  }
+
+  .box--action {
+    stroke: var(--accent);
+  }
+
+  .state {
+    fill: none;
+    stroke: var(--fg-2);
+    stroke-width: 1.5;
+  }
+
+  .state--action {
+    fill: var(--accent);
+    stroke: var(--accent);
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--fg-2);
+    stroke-width: 1.5;
+  }
+
+  .arrow-head {
+    fill: none;
+    stroke: var(--fg-2);
+    stroke-width: 1.5;
+  }
+
+  text {
+    fill: var(--fg-1);
+    font-family: var(--font-sans);
+  }
+
+  .title {
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .title.action {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    letter-spacing: 0;
+    fill: var(--accent);
+  }
+
+  .code {
+    font-family: var(--font-mono);
+    font-size: 15px;
+  }
+
+  .label {
+    font-size: 16px;
+  }
+
+  .small {
+    font-size: 15px;
+  }
+
+  .muted {
+    fill: var(--fg-2);
+  }
+
+  .on-action {
+    fill: var(--accent-fg);
+  }
+</style>

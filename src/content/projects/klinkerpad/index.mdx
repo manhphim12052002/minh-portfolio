@@ -1,0 +1,86 @@
+---
+title: "Klinkerpad"
+description: "A free Dutch course from A1 to B2, on Cloudflare Workers, with a CMS that agents can draft into but never publish."
+date: "2026-11-30"
+demoURL: "https://klinkerpad.ngocminhpham66.workers.dev"
+draft: false
+---
+
+import Deck from "@components/deck/Deck.astro";
+import Slide from "@components/deck/Slide.astro";
+import KlinkerpadPublishToy from "@components/deck/KlinkerpadPublishToy.astro";
+import widgets from "./deck/home-widgets.png";
+import lesson from "./deck/lesson.png";
+import lessonPhone from "./deck/lesson-phone.png";
+import daily from "./deck/daily.png";
+import games from "./deck/games.png";
+import inburgering from "./deck/inburgering.png";
+
+
+Klinkerpad is a free Dutch course, from A1 to B2. It has courses, lessons, quizzes, flashcards, drills, games, reading, exam practice, and a leaderboard.
+
+It covers the feature set of nederlearn.nl under a new name, with its own design and original content.
+
+<Deck label="Klinkerpad in six slides">
+  <Slide
+    layout="object"
+    frame
+    caption="Short exercises carry most of the course: tell the time, pick de or het, put a sentence in order."
+    image={widgets}
+    alt="Three Klinkerpad exercise cards: a clock reading kwart over drie, a de-or-het card answering het huis, and a sentence builder putting Morgen ga ik naar de markt in order."
+  />
+  <Slide
+    layout="screen"
+    caption="Each unit opens with a grammar note, and the one rule to remember gets its own box."
+    image={lesson}
+    alt="The A1 lesson Meeting people on a laptop: a grammar note on subject pronouns and the verb zijn, with a highlighted box listing ik ben, jij bent, hij is and wij zijn."
+    phone={lessonPhone}
+    phoneAlt="The same lesson on a phone."
+  />
+  <Slide
+    layout="screen"
+    caption="Daily ten: the same ten questions for everyone, from easy to hard."
+    image={daily}
+    alt="The Daily ten page: question one of ten asks how to say I have no pain, with four Dutch answers to choose from."
+  />
+  <Slide
+    layout="screen"
+    caption="Twelve games of about two minutes each. Every one trains a single thing."
+    image={games}
+    alt="The games page: cards for Word match, Memory, Spell the word, Listen and choose, Name the picture, Verb match, Colors and Opposites."
+  />
+  <Slide
+    layout="screen"
+    caption="Practice for the inburgering exam, in Dutch, with the reason behind every answer."
+    image={inburgering}
+    alt="The inburgering exam page with cards for Knowledge of Dutch society, The Dutch job market, Reading, Listening, Writing and a timed mixed exam."
+  />
+  <Slide caption="Publish as an editor, then try the same thing as an agent.">
+    <KlinkerpadPublishToy />
+  </Slide>
+</Deck>
+
+## How it's built
+
+The site is React with TanStack Start, Router, and Query, in TypeScript. It runs on Cloudflare Workers. Accounts and progress live in D1, and guests keep their progress in the browser until they sign in. Then the two merge.
+
+The lessons come from a CMS, Payload 3, deployed as its own Worker. But the site never talks to the CMS while it runs. Published content is exported to JSON, committed, and built into the site.
+
+So what happens when someone presses publish?
+
+1. The CMS sends a dispatch to GitHub.
+2. A workflow exports the published content to JSON.
+3. It commits the export.
+4. It deploys the site.
+
+Drafts and version history stay in the CMS. Only published versions ever reach the site.
+
+## Agents as editors
+
+The part I care about most is who may change what. People sign in as admin, editor, or agent. An agent connects to the CMS over MCP with its own key. It can find, create, and update drafts. It can never publish or delete.
+
+That rule is checked, not just written down. A test runs the roles and the MCP rules against a fresh database on every pull request.
+
+## What it leaves out
+
+No Google sign-in, no AI chat or writing coach, no speaking part of the exam, and no ads. The app shows no emoji either. Icons come from Phosphor, plus 15 drawn for Klinkerpad in the same style.

@@ -1,0 +1,184 @@
+---
+/**
+ * A project deck: wide 16:9 slides you step through with the arrows or the keyboard.
+ *
+ * Proposed component (manh-phim-design-system decision 2026-12-05, "playable deck").
+ * - Without JavaScript every slide is shown, stacked, so nothing is ever hidden.
+ * - With JavaScript one slide shows at a time. Every slide sits in the same grid cell, so the
+ *   deck keeps the height of its tallest slide and the controls never jump.
+ * - Nothing advances on its own. Switching fades for duration-base, instantly under Reduce Motion.
+ * - Breaks out of the 640px prose column to the wide content width.
+ */
+interface Props {
+  /** Read by screen readers, e.g. "Pomelo in six slides". */
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<section class="deck not-prose" aria-roledescription="carousel" aria-label={label} data-deck>
+  <div class="deck-track" data-deck-track>
+    <slot />
+  </div>
+  <div class="deck-controls" data-deck-controls hidden>
+    <button type="button" class="deck-button" data-deck-prev aria-label="Previous slide">
+      <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg>
+    </button>
+    <p class="deck-count" aria-live="polite"><span data-deck-current>1</span> / <span data-deck-total>1</span></p>
+    <button type="button" class="deck-button" data-deck-next aria-label="Next slide">
+      <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" /></svg>
+    </button>
+  </div>
+</section>
+
+<style>
+  .deck {
+    /* Wide content width minus the page gutters, centred on the prose column. */
+    --deck-width: min(1120px, calc(100vw - 2 * max(5vw, 16px)));
+    width: var(--deck-width);
+    position: relative;
+    left: 50%;
+    translate: -50% 0;
+    margin-block: var(--space-12);
+  }
+
+  .deck-track {
+    display: grid;
+    gap: var(--space-12);
+  }
+
+  .deck[data-ready] .deck-track {
+    gap: 0;
+  }
+
+  .deck[data-ready] .deck-track > :global(*) {
+    grid-area: 1 / 1;
+    transition: opacity var(--duration-base) var(--ease-out), visibility var(--duration-base);
+  }
+
+  .deck[data-ready] .deck-track > :global([data-inactive]) {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* Phones: slides differ a lot in height once stacked text-first, so show only the active one
+     at its own height instead of reserving the tallest slide's height for all of them. */
+  @media (max-width: 767px) {
+    .deck[data-ready] .deck-track > :global([data-inactive]) {
+      display: none;
+    }
+  }
+
+  .deck-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+  }
+
+  .deck-controls[hidden] {
+    display: none;
+  }
+
+  .deck-button {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border);
+    background: var(--bg-raised);
+    color: var(--fg-1);
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .deck-button:hover {
+    border-color: var(--fg-2);
+  }
+
+  .deck-button:active {
+    translate: 0 1px;
+  }
+
+  .deck-button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .deck-button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .deck-button svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .deck-count {
+    min-width: 4.5ch;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm, 0.9375rem);
+    color: var(--fg-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .deck[data-ready] .deck-track > :global(*) {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  function setUp(deck: HTMLElement) {
+    const slides = Array.from(deck.querySelector("[data-deck-track]")?.children ?? []) as HTMLElement[];
+    if (slides.length < 2) return;
+    const controls = deck.querySelector<HTMLElement>("[data-deck-controls]")!;
+    const prev = deck.querySelector<HTMLButtonElement>("[data-deck-prev]")!;
+    const next = deck.querySelector<HTMLButtonElement>("[data-deck-next]")!;
+    const current = deck.querySelector<HTMLElement>("[data-deck-current]")!;
+    deck.querySelector<HTMLElement>("[data-deck-total]")!.textContent = String(slides.length);
+
+    let index = 0;
+    const show = (to: number) => {
+      index = Math.max(0, Math.min(slides.length - 1, to));
+      slides.forEach((slide, i) => {
+        const active = i === index;
+        slide.toggleAttribute("data-inactive", !active);
+        slide.inert = !active;
+        slide.setAttribute("aria-hidden", String(!active));
+        slide.setAttribute("aria-roledescription", "slide");
+        slide.setAttribute("aria-label", `${i + 1} of ${slides.length}`);
+      });
+      current.textContent = String(index + 1);
+      prev.disabled = index === 0;
+      next.disabled = index === slides.length - 1;
+      // A slide may hold a toy; tell it when it's shown or hidden so it can reset.
+      slides.forEach((slide, i) => slide.dispatchEvent(new CustomEvent(i === index ? "deck:show" : "deck:hide")));
+    };
+
+    prev.addEventListener("click", () => show(index - 1));
+    next.addEventListener("click", () => show(index + 1));
+    deck.addEventListener("keydown", (event) => {
+      // Leave arrow keys alone inside a toy or a form control that uses them.
+      const target = event.target as HTMLElement;
+      if (target.closest("[data-deck-keys]")) return;
+      if (event.key === "ArrowLeft") { show(index - 1); event.preventDefault(); }
+      if (event.key === "ArrowRight") { show(index + 1); event.preventDefault(); }
+    });
+
+    controls.hidden = false;
+    deck.setAttribute("data-ready", "");
+    show(0);
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-deck]").forEach(setUp);
+</script>
