@@ -1,5 +1,5 @@
 // Fills an empty CMS with site items (the JSON shape of src/content/data) and their pictures.
-// Shared by seed.ts (from the exported JSON) and import-markdown.ts (from the old Markdown, once).
+// Used by seed.ts to fill the CMS from the exported JSON.
 import { copyFileSync, mkdtempSync, rmSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'

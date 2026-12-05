@@ -16,9 +16,6 @@ same setup as Klinkerpad. Publishing there exports the content to `src/content/d
   CMS (admin panel, or over MCP as an agent: agents save drafts only, Minh publishes).
 - Bodies are rendered by `src/components/RichText.astro` from the format in `src/lib/body.ts`. A new block goes in
   `cms/src/rich-text.ts`, `cms/src/site-data.ts`, `src/lib/body.ts`, `RichText.astro` and `src/content.config.ts`.
-- The Markdown folders under `src/content/` (projects, writing, notes, reading, now, work) are the old sources. The
-  site no longer reads them; they're kept only to fill the live CMS once (`cd cms && npm run import:markdown:live`)
-  and can be deleted after that.
 - How to run and deploy the CMS: `cms/README.md`.
 
 ## 🚀 Deploy your own

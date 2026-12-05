@@ -34,16 +34,24 @@ const isCLI = process.argv.some((value) => {
   return resolved.endsWith(path.join('payload', 'bin.js')) || resolved.endsWith(path.join('next', 'dist', 'bin', 'next'))
 })
 const isProduction = process.env.NODE_ENV === 'production'
+// `next build` loads this config in worker processes that cannot sign in to Cloudflare Access, and it never reads the
+// database, so it uses the local bindings. Payload commands (migrate, export) still use the remote ones in production.
+const isNextBuild = process.env.CMS_NEXT_BUILD === '1' // set by `npm run build`
 
 function getCloudflareContextFromWrangler(): Promise<CloudflareContext> {
   // The odd spelling keeps the bundler from pulling Wrangler into the Worker.
   return import(/* webpackIgnore: true */ `${'__wrangler'.replaceAll('_', '')}`).then(({ getPlatformProxy }) =>
-    getPlatformProxy({ environment: process.env.CLOUDFLARE_ENV, remoteBindings: isProduction } satisfies GetPlatformProxyOptions),
+    getPlatformProxy({
+      environment: process.env.CLOUDFLARE_ENV,
+      remoteBindings: isProduction && !isNextBuild,
+      // The build's worker processes each start one; in memory they don't fight over the local SQLite files.
+      persist: isNextBuild ? false : undefined,
+    } satisfies GetPlatformProxyOptions),
   )
 }
 
 /** Exported for the scripts: the export reads picture files straight from the R2 binding. */
-export const cloudflare = isCLI || !isProduction ? await getCloudflareContextFromWrangler() : await getCloudflareContext({ async: true })
+export const cloudflare = isCLI || isNextBuild || !isProduction ? await getCloudflareContextFromWrangler() : await getCloudflareContext({ async: true })
 
 // Payload logs as JSON lines in the Worker, so Workers Logs can index them.
 const line = (level: string, fn: typeof console.log) => (objOrMsg: object | string, msg?: string) =>
@@ -81,6 +89,8 @@ export default buildConfig({
   collections: [...contentCollections, Media, Users],
   editor,
   secret: process.env.PAYLOAD_SECRET || '',
+  // Workers' PBKDF2 stops at 100,000 iterations; Payload's default (600,000) fails there when an account is created.
+  auth: { passwordHashIterations: 100000 },
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: sqliteD1Adapter({ binding: cloudflare.env.D1, prodMigrations: migrations }),
   logger: isProduction ? cloudflareLogger : undefined,
